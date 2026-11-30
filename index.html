@@ -67,7 +67,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700;6..96,900&family=Oswald:wght@400;500;600&family=Inter:wght@300;400;500&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@300;400;500;700&family=Great+Vibes&display=swap">
 <style>
 :root{
   --bg:#07070d;--bg2:#0c0c16;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);
@@ -105,7 +105,7 @@ header{position:relative;min-height:100vh;display:flex;flex-direction:column;jus
 header::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 40% 50% at 80% 45%,rgba(192,18,27,.25),transparent 70%);animation:glow 6s ease-in-out infinite alternate;pointer-events:none}
 @keyframes glow{from{opacity:.35}to{opacity:1}}
 .hero{position:relative;z-index:2}
-.big{font-family:"Bodoni Moda",serif;font-weight:900;font-size:clamp(54px,14vw,180px);line-height:.95;margin:0 0 20px;letter-spacing:.012em;white-space:nowrap;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(54px,11vw,156px);line-height:1;margin:0 0 20px;letter-spacing:-.035em;white-space:nowrap;text-transform:none;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .big span,.w{display:inline-block}
 .js .big span{opacity:0;transform:translateY(-60px) rotate(-6deg);animation:drop .8s cubic-bezier(.2,.9,.3,1.2) forwards}
 @keyframes drop{to{opacity:1;transform:none}}
@@ -251,7 +251,7 @@ footer{text-align:center;padding:28px;font-size:14px;color:var(--muted);border-t
 <header id="home" class="panel">
 <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
 <div class="wrap hero">
-<h1 class="big" data-letters data-content="hero.name" aria-label="Manpreet Sirohi">Manpreet</h1>
+<h1 class="big" data-letters data-content="hero.name" aria-label="Manpreet">Manpreet</h1>
 <div class="role" data-words data-content="hero.role">Digital marketer</div>
 <p class="tag" data-words data-content="hero.tagline">Turning ideas into impactful digital experiences.</p>
 <span class="line"></span>
