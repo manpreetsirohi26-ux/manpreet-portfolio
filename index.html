@@ -442,6 +442,18 @@ document.querySelectorAll('.panel').forEach(function(s){spy.observe(s)});
     var f=document.getElementById('contactForm');if(!f)return;
     var msg=f.querySelector('.cmsg'),btn=f.querySelector('button');
     function g(n){return f.querySelector('[name="'+n+'"]')}
+    function openEmailFallback(name,email,text){
+      var subject='Portfolio message from '+name;
+      var body='Name: '+name+'\nEmail: '+email+'\n\nMessage:\n'+text;
+      var link=document.createElement('a');
+      link.href='mailto:manpreetsirohi26@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      link.textContent='Click here to send by email';
+      link.style.marginLeft='8px';
+      link.style.textDecoration='underline';
+      msg.textContent='The form is unavailable. ';
+      msg.appendChild(link);
+      msg.className='cmsg err';
+    }
     f.addEventListener('submit',function(e){
       e.preventDefault();
       msg.className='cmsg';
@@ -449,17 +461,17 @@ document.querySelectorAll('.panel').forEach(function(s){spy.observe(s)});
       var name=g('name').value.trim(),email=g('email').value.trim(),text=g('message').value.trim();
       if(!name||!email||!text){msg.textContent='Please fill in all the fields.';msg.className='cmsg err';return}
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent='Please enter a valid email address.';msg.className='cmsg err';return}
-      if(!window.__sb){msg.textContent='The contact form is not connected yet. Please email me instead.';msg.className='cmsg err';return}
+      if(!window.__sb){openEmailFallback(name,email,text);return}
       var last=0;try{last=+localStorage.getItem('lastMsg')||0}catch(x){}
       if(Date.now()-last<30000){msg.textContent='Please wait a few seconds before sending another message.';msg.className='cmsg err';return}
       btn.disabled=true;msg.textContent='Sending...';
       window.__sb.from('messages').insert({name:name,email:email,message:text}).then(function(r){
         btn.disabled=false;
-        if(r.error){msg.textContent='Sorry, the message could not be sent. Please email me instead.';msg.className='cmsg err';return}
+        if(r.error){openEmailFallback(name,email,text);return}
         try{localStorage.setItem('lastMsg',String(Date.now()))}catch(x){}
         f.reset();msg.textContent='Thank you! Your message has been sent.';msg.className='cmsg ok';
       }).catch(function(){
-        btn.disabled=false;msg.textContent='Sorry, the message could not be sent. Please email me instead.';msg.className='cmsg err';
+        btn.disabled=false;openEmailFallback(name,email,text);
       });
     });
   })();
