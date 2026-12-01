@@ -170,6 +170,16 @@ h3{font-size:28px;color:var(--white);margin-bottom:18px}h3 b{color:var(--c2);fon
 .parrow svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .parrow.next svg{animation:nudge 1.5s ease-in-out infinite}@keyframes nudge{50%{translate:5px 0}}
 .pcount{display:none}
+/* blog */
+.blog-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:30px}
+.blog-card{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);padding:22px;transition:border-color .25s,transform .25s}
+.blog-card:hover{border-color:rgba(192,18,27,.6);transform:translateY(-4px)}
+.blog-card img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-bottom:18px}
+.blog-card h3{margin:0 0 8px;font-size:23px}
+.blog-date{display:block;color:var(--c2);font-size:13px;margin-bottom:10px}
+.blog-card p{margin:0 0 12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.blog-card .blog-excerpt{color:var(--white);font-weight:500}
+@media(max-width:700px){.blog-posts{grid-template-columns:1fr}}
 /* tools */
 #tools .wrap{max-width:1180px}#tools h2{font-size:clamp(34px,5vw,56px);margin-bottom:28px;letter-spacing:normal}#tools h2 b{color:var(--c2);font-weight:600}
 .tools{max-width:none;display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
@@ -245,7 +255,7 @@ footer{text-align:center;padding:28px;font-size:14px;color:var(--muted);border-t
 </head>
 <body>
 <div class="curtain" aria-hidden="true"><span>MANPREET SIROHI</span></div>
-<nav class="tabs" aria-label="Main"><b>Manpreet Sirohi</b><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#tools">Tools</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+<nav class="tabs" aria-label="Main"><b>Manpreet Sirohi</b><ul><li><a href="#home">Home</a></li><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#blog">Blog</a></li><li><a href="#tools">Tools</a></li><li><a href="#contact">Contact</a></li></ul></nav>
 
 <main id="main-content">
 <header id="home" class="panel">
@@ -286,6 +296,13 @@ footer{text-align:center;padding:28px;font-size:14px;color:var(--muted);border-t
 <a class="proj rv" style="--d:.4s" href="https://zero-kata-tic-tac-toe.ai.studio" target="_blank" rel="noopener"><div class="thumb"><img src="zero-kata.jpg" alt="Manpreet Sirohi project: Zero Kata tic-tac-toe game screen" width="873" height="777" loading="lazy" decoding="async"></div><div class="body"><h3>Zero Kata tic-tac-toe</h3><p>A tic-tac-toe game that anyone can play in the browser.</p><div class="tags"><span>Game</span><span>AI Studio</span></div><span class="view">Play the game</span></div></a>
 <a class="proj rv" href="https://studymate-ai-ai-study-buddy.ai.studio" target="_blank" rel="noopener"><div class="thumb"><img src="studymate-ai.jpg" alt="Manpreet Sirohi project: StudyMate AI app screen" width="880" height="768" loading="lazy" decoding="async"></div><div class="body"><h3>StudyMate AI</h3><p>An AI study buddy app that helps students study with the help of AI.</p><div class="tags"><span>AI</span><span>Study app</span><span>AI Studio</span></div><span class="view">Open the app</span></div></a>
 </div>
+</div>
+</section>
+
+<section id="blog" class="panel">
+<div class="wrap">
+<h2 class="sw" data-words>Latest <em>blog posts</em></h2>
+<div class="blog-posts" id="blogPosts"><p class="rv">No blog posts published yet.</p></div>
 </div>
 </section>
 
@@ -507,6 +524,26 @@ document.querySelectorAll('.panel').forEach(function(s){spy.observe(s)});
       card.appendChild(th);card.appendChild(body);wrap.appendChild(card);
     });
   }
+  function renderBlogPosts(list){
+    var wrap=document.getElementById('blogPosts');if(!wrap)return;
+    wrap.textContent='';
+    if(!list.length){wrap.appendChild(mk('p','rv','No blog posts published yet.'));return}
+    list.forEach(function(post){
+      var card=mk('article','blog-card rv'),cover=safeUrl(post.cover_url);
+      if(cover){var image=mk('img');image.src=cover;image.alt='';image.loading='lazy';image.decoding='async';card.appendChild(image)}
+      card.appendChild(mk('h3','',post.title||''));
+      var date=mk('time','blog-date',new Date(post.created_at).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}));
+      date.dateTime=post.created_at;card.appendChild(date);
+      if(post.excerpt)card.appendChild(mk('p','blog-excerpt',post.excerpt));
+      card.appendChild(mk('p','',post.content||''));
+      wrap.appendChild(card);
+    });
+  }
+  function showBlogError(message){
+    var wrap=document.getElementById('blogPosts');if(!wrap)return;
+    wrap.textContent='';
+    wrap.appendChild(mk('p','rv','Could not load blog posts: '+message));
+  }
   function renderTools(list){
     var wrap=document.querySelector('.tools');if(!wrap)return;
     wrap.textContent='';
@@ -539,18 +576,21 @@ document.querySelectorAll('.panel').forEach(function(s){spy.observe(s)});
       return Promise.all([
       window.__sb.from('projects').select('*').order('sort_order').order('created_at'),
       window.__sb.from('tools').select('*').order('sort_order').order('created_at'),
-      window.__sb.from('site_content').select('section,field_key,field_value')
+      window.__sb.from('site_content').select('section,field_key,field_value'),
+      window.__sb.from('blog_posts').select('id,title,excerpt,content,cover_url,created_at').eq('is_published',true).order('created_at',{ascending:false})
     ]).then(function(r){
       if(started)return;
       if(!r[0].error&&r[0].data&&r[0].data.length)renderProjects(r[0].data);
       if(!r[1].error&&r[1].data&&r[1].data.length)renderTools(r[1].data);
+      if(r[3].error)showBlogError(r[3].error.message);
+      else renderBlogPosts(r[3].data||[]);
       if(!r[2].error&&r[2].data&&r[2].data.length){
         r[2].data.forEach(function(x){
           var el=document.querySelector('[data-content="'+x.section+'.'+x.field_key+'"]');
           if(el&&x.field_value)el.textContent=x.field_value;
         });
       }
-    }).catch(function(){});
+    }).catch(function(err){showBlogError(err&&err.message||'Please try again.')});
     });
     return Promise.race([q,timeout]);
   }

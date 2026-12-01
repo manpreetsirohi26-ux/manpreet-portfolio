@@ -174,6 +174,8 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 
 .item.tool img,.item.tool .ph{object-fit:contain;padding:6px}
 .item b{display:block;font-family:Inter,system-ui,sans-serif;font-weight:600;text-transform:none;font-size:14px;color:var(--ink)}
 .item p{margin:2px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.check-label{display:flex;align-items:center;gap:9px}
+.check-label input{width:auto}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:640px){.item{grid-template-columns:72px 1fr}.item .acts{grid-column:1/-1;justify-content:flex-start}.item img,.item .ph{width:72px;height:48px}}
 .preview{max-width:200px;max-height:120px;border-radius:10px;border:1px solid var(--line);margin:0 0 14px;display:block}
@@ -252,6 +254,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 
       <button role="tab" data-tab="dashboard" aria-selected="true"><span><span class="ic">&#9632;</span> Dashboard</span></button>
       <button role="tab" data-tab="profile" aria-selected="false"><span><span class="ic">&#128100;</span> Profile</span></button>
       <button role="tab" data-tab="projects" aria-selected="false"><span><span class="ic">&#9638;</span> Projects</span></button>
+      <button role="tab" data-tab="blog" aria-selected="false"><span><span class="ic">&#128221;</span> Blog</span></button>
       <button role="tab" data-tab="tools" aria-selected="false"><span><span class="ic">&#9881;</span> Tools</span></button>
       <button role="tab" data-tab="content" aria-selected="false"><span><span class="ic">&#9998;</span> Page text</span></button>
       <button role="tab" data-tab="messages" aria-selected="false"><span><span class="ic">&#9993;</span> Messages <span id="msgCount"></span></span></button>
@@ -422,6 +425,28 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 
         </div>
       </section>
 
+      <!-- BLOG -->
+      <section id="tab-blog" hidden>
+        <div class="crumb"><h1><span class="home">&#128221;</span> Blog</h1><span class="path">Home &nbsp;·&nbsp; <b>Blog</b></span></div>
+        <div class="card">
+          <div class="c-head"><h2 id="bFormTitle">Write a blog post</h2></div>
+          <form id="bForm" novalidate>
+            <label>Title<input id="bTitle" maxlength="120" required></label>
+            <label>Short intro <small>(optional, max 300 characters)</small><textarea id="bExcerpt" rows="2" maxlength="300"></textarea></label>
+            <label>Post content <small>(max 10,000 characters; plain text)</small><textarea id="bContent" rows="10" maxlength="10000" required></textarea></label>
+            <label>Cover image <small>(JPG, PNG, WEBP or GIF, up to 2 MB)</small><input id="bCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+            <img id="bPreview" class="preview" alt="Current blog cover" hidden>
+            <label class="check-label"><input id="bPublished" type="checkbox"> Publish this post on the portfolio</label>
+            <button class="btn solid" id="bSave" type="submit">Save post</button>
+            <button class="btn" id="bCancel" type="button" hidden>Cancel edit</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="c-head"><h2>All blog posts</h2><div class="acts"><button type="button" id="bRefresh" title="Refresh">&#8635;</button></div></div>
+          <div id="bList"></div>
+        </div>
+      </section>
+
       <!-- TOOLS -->
       <section id="tab-tools" hidden>
         <div class="crumb"><h1><span class="home">&#9881;</span> Tools</h1><span class="path">Home &nbsp;·&nbsp; <b>Tools</b></span></div>
@@ -585,7 +610,7 @@ var messageRefreshTimer=null;
 function showApp(user){
   $('#loginView').hidden=true;$('#appView').hidden=false;$('#who').textContent='Signed in as '+user.email;
   $('#setWho').textContent=user.email||'—';
-  loadDashboard();loadProjects();loadTools();loadMessages();loadContent();
+  loadDashboard();loadProjects();loadBlogPosts();loadTools();loadMessages();loadContent();
   if(messageRefreshTimer)clearInterval(messageRefreshTimer);
   messageRefreshTimer=setInterval(function(){
     if(document.visibilityState==='visible'){loadMessages();loadDashboard()}
@@ -627,7 +652,8 @@ $('#logout').addEventListener('click',logout);
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
-    ['dashboard','projects','tools','content','messages','profile','settings'].forEach(function(n){$('#tab-'+n).hidden=(n!==b.dataset.tab)});
+    ['dashboard','projects','blog','tools','content','messages','profile','settings'].forEach(function(n){$('#tab-'+n).hidden=(n!==b.dataset.tab)});
+    if(b.dataset.tab==='blog')loadBlogPosts();
     if(b.dataset.tab==='messages'){loadMessages();loadDashboard()}
   });
 });
@@ -718,6 +744,65 @@ $('#pForm').addEventListener('submit',function(e){
     if(r.error||!r.data||!r.data.length){toast('Could not save. Please check you are signed in as the admin.','err');return}
     toast('Project saved.','ok');resetPForm();loadProjects();
   }).catch(function(err){$('#pSave').disabled=false;toast(err.message,'err')});
+});
+
+/* ---------- blog ---------- */
+var blogPosts=[],bEditing=null,bCoverUrl=null;
+function loadBlogPosts(){
+  sb.from('blog_posts').select('*').order('created_at',{ascending:false}).then(function(r){
+    var box=$('#bList');box.textContent='';
+    if(r.error){box.appendChild(mk('p','empty','Could not load blog posts: '+r.error.message));return}
+    blogPosts=r.data||[];
+    if(!blogPosts.length)box.appendChild(mk('p','empty','No blog posts yet. Write your first one above.'));
+    blogPosts.forEach(function(post){
+      var item=mk('div','item blog-item'),cover=safeUrl(post.cover_url);
+      if(cover){var image=document.createElement('img');image.src=cover;image.alt='';item.appendChild(image)}
+      else item.appendChild(mk('div','ph','No cover'));
+      var mid=mk('div');mid.appendChild(mk('b','',post.title));
+      mid.appendChild(mk('p','',post.excerpt||post.content.slice(0,160)));
+      mid.appendChild(mk('p','',post.is_published?'Published':'Draft'));
+      item.appendChild(mid);
+      var acts=mk('div','acts');
+      acts.appendChild(btn('Edit','',function(){editBlogPost(post)}));
+      acts.appendChild(btn('Delete','danger',function(){removeRow('blog_posts',post,post.title,loadBlogPosts)}));
+      item.appendChild(acts);box.appendChild(item);
+    });
+  }).catch(function(err){
+    var box=$('#bList');box.textContent='';
+    box.appendChild(mk('p','empty','Could not load blog posts: '+(err&&err.message||'Please try again.')));
+  });
+}
+function resetBForm(){
+  bEditing=null;bCoverUrl=null;$('#bForm').reset();$('#bFormTitle').textContent='Write a blog post';
+  $('#bCancel').hidden=true;$('#bPreview').hidden=true;
+}
+function editBlogPost(post){
+  bEditing=post;bCoverUrl=post.cover_url||null;
+  $('#bTitle').value=post.title||'';$('#bExcerpt').value=post.excerpt||'';
+  $('#bContent').value=post.content||'';$('#bPublished').checked=!!post.is_published;
+  $('#bFormTitle').textContent='Edit blog post';$('#bCancel').hidden=false;
+  var cover=safeUrl(post.cover_url);
+  if(cover){$('#bPreview').src=cover;$('#bPreview').hidden=false}else $('#bPreview').hidden=true;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#bCancel').addEventListener('click',resetBForm);
+$('#bRefresh').addEventListener('click',loadBlogPosts);
+$('#bForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var title=$('#bTitle').value.trim(),excerpt=$('#bExcerpt').value.trim(),content=$('#bContent').value.trim();
+  if(!title||!content){toast('Please enter a title and post content.','err');return}
+  var file=$('#bCover').files[0];
+  $('#bSave').disabled=true;
+  var upload=file?uploadImage(file,'blog'):Promise.resolve(bCoverUrl);
+  upload.then(function(cover){
+    var row={title:title,excerpt:excerpt,content:content,cover_url:cover||null,is_published:$('#bPublished').checked};
+    if(bEditing)return sb.from('blog_posts').update(row).eq('id',bEditing.id).select();
+    return sb.from('blog_posts').insert(row).select();
+  }).then(function(r){
+    $('#bSave').disabled=false;
+    if(r.error||!r.data||!r.data.length){toast('Could not save blog post: '+(r.error&&r.error.message||'Please check admin access.'),'err');return}
+    toast('Blog post saved.','ok');resetBForm();loadBlogPosts();
+  }).catch(function(err){$('#bSave').disabled=false;toast('Could not save blog post: '+err.message,'err')});
 });
 
 /* ---------- tools ---------- */
@@ -1014,7 +1099,7 @@ $('#setLogout').addEventListener('click',logout);
     var tab=document.querySelector('.tabs button[aria-selected=true]');
     if(!tab)return;
     var target=tab.dataset.tab;
-    var box=target==='projects'?document.getElementById('pList'):target==='tools'?document.getElementById('tList'):target==='messages'?document.getElementById('mList'):null;
+    var box=target==='projects'?document.getElementById('pList'):target==='blog'?document.getElementById('bList'):target==='tools'?document.getElementById('tList'):target==='messages'?document.getElementById('mList'):null;
     if(!box)return;
     Array.prototype.forEach.call(box.children,function(el){
       el.style.display=!q||el.textContent.toLowerCase().indexOf(q)>=0?'':'none';

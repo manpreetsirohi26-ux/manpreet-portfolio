@@ -14,6 +14,7 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 | `manpreet-hero.jpg`, `manpreet-about.jpg` | Portfolio portraits |
 | `config.js` | Supabase URL aur anon key (already filled) |
 | `supabase.sql` | Tables, security rules (RLS), storage aur starter data banata hai |
+| `blog.sql` | Blog posts table aur public/admin security rules banata hai |
 | `setpassword.sql` | Admin ka password reset karne ke liye (optional) |
 | `sydney-immigration.jpg`, `zero-kata.jpg`, `studymate-ai.jpg` | 3 projects ke cover photos |
 | `robots.txt` | Google ko batata hai ki admin page na dikhaye |
@@ -27,6 +28,20 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 5. **Key check karo:** `config.js` me aapki Supabase URL aur anon key already set hai. Agar naya project banaya hai to **Project Settings -> API** se URL aur **anon public key** copy karke wahan paste karo. Sirf **anon** key, kabhi **service_role** nahi.
 
 Portfolio contact form se bheje gaye messages admin ke **Messages** tab me dikhte hain. Admin panel khula ho to inbox 15 seconds ke andar refresh hota hai; tab kholne ya refresh button dabane par bhi latest messages load hote hain.
+
+### Blog setup
+
+Supabase **SQL Editor -> New query** me [`blog.sql`](blog.sql) ka poora content paste karke **Run** karo. Admin panel ke **Blog** tab se post likho aur publish checkbox select karke save karo; sirf published posts portfolio par dikhengi. Drafts admin panel me hi rahengi.
+
+### Contact form 401/RLS error aa raha hai?
+
+Supabase project me [`fix-contact-form.sql`](fix-contact-form.sql) ka poora content **SQL Editor -> New query** me paste karke **Run** karo. Isse:
+
+- anonymous visitors ko `messages` table me insert permission milti hai
+- sirf exact admin email ko messages read/delete karne ki permission milti hai
+- PostgREST schema refresh hota hai
+
+Phir portfolio form se ek test message bhejo aur admin panel ke **Messages** tab ko refresh karo.
 
 ### Password bhool gaye?
 
