@@ -7,6 +7,7 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 | File | Kaam |
 |---|---|
 | `index.html` | Aapka portfolio (design wahi, data Supabase se) |
+| `blog.html` | Published blog posts ka alag page |
 | `admin.html` | Admin page (login, projects, tools, page text, visitor message inbox, portfolio profile and settings) |
 | `favicon.svg` | Browser tab icon |
 | `sitemap.xml` | Search engines ke liye page list |
@@ -32,7 +33,7 @@ Portfolio contact form se bheje gaye messages admin ke **Messages** tab me dikht
 
 ### Blog setup
 
-Supabase **SQL Editor -> New query** me [`blog.sql`](blog.sql) ka poora content paste karke **Run** karo. Portfolio ke liye 7 ready posts add karne ke liye [`seed-blog-posts.sql`](seed-blog-posts.sql) bhi SQL Editor me run karo. Posts live karne ke baad admin panel ke **Blog** tab se unhe edit, unpublish, ya delete kar sakte ho; sirf published posts portfolio par dikhengi.
+Supabase **SQL Editor -> New query** me [`blog.sql`](blog.sql) ka poora content paste karke **Run** karo. Portfolio ke liye 7 ready posts add karne ke liye [`seed-blog-posts.sql`](seed-blog-posts.sql) bhi SQL Editor me run karo. Posts live karne ke baad admin panel ke **Blog** tab se unhe edit, unpublish, ya delete kar sakte ho; sirf published posts alag `blog.html` page par dikhengi.
 
 ### Contact form 401/RLS error aa raha hai?
 
