@@ -15,6 +15,7 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 | `config.js` | Supabase URL aur anon key (already filled) |
 | `supabase.sql` | Tables, security rules (RLS), storage aur starter data banata hai |
 | `blog.sql` | Blog posts table aur public/admin security rules banata hai |
+| `seed-blog-posts.sql` | Portfolio ke liye 7 ready-to-publish blog posts add karta hai |
 | `setpassword.sql` | Admin ka password reset karne ke liye (optional) |
 | `sydney-immigration.jpg`, `zero-kata.jpg`, `studymate-ai.jpg` | 3 projects ke cover photos |
 | `robots.txt` | Google ko batata hai ki admin page na dikhaye |
@@ -31,7 +32,7 @@ Portfolio contact form se bheje gaye messages admin ke **Messages** tab me dikht
 
 ### Blog setup
 
-Supabase **SQL Editor -> New query** me [`blog.sql`](blog.sql) ka poora content paste karke **Run** karo. Admin panel ke **Blog** tab se post likho aur publish checkbox select karke save karo; sirf published posts portfolio par dikhengi. Drafts admin panel me hi rahengi.
+Supabase **SQL Editor -> New query** me [`blog.sql`](blog.sql) ka poora content paste karke **Run** karo. Portfolio ke liye 7 ready posts add karne ke liye [`seed-blog-posts.sql`](seed-blog-posts.sql) bhi SQL Editor me run karo. Posts live karne ke baad admin panel ke **Blog** tab se unhe edit, unpublish, ya delete kar sakte ho; sirf published posts portfolio par dikhengi.
 
 ### Contact form 401/RLS error aa raha hai?
 
