@@ -177,6 +177,34 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 
 .check-label{display:flex;align-items:center;gap:9px}
 .check-label input{width:auto}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.blog-guide{padding:14px 16px;border:1px solid rgba(255,92,106,.22);border-radius:10px;background:rgba(192,18,27,.08);color:var(--muted);margin:0 0 16px}
+.blog-guide b{color:var(--ink)}
+.blog-section-title{font-size:14px;font-weight:600;color:var(--accent2);padding:14px 0 8px;border-top:1px solid var(--line);margin:8px 0 12px}
+.blog-field{margin-bottom:14px}
+.blog-field label{margin-bottom:0}
+.blog-field-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.blog-field-head label{flex:1}
+.blog-counter{display:block;text-align:right;color:var(--muted);font-size:11px;margin-top:3px}
+.blog-ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.blog-ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.blog-ai-grid .card{margin:0;padding:16px}
+.blog-ai-grid .card h3{margin:0 0 8px}
+.blog-agent-preview{padding:14px;border:1px solid var(--line);border-radius:10px;background:#0d0d12;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px}
+.blog-checks{display:grid;gap:8px}
+.blog-check{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}
+.blog-check.ok{border-color:rgba(88,184,138,.42);color:var(--green)}
+.blog-check input{width:auto;margin:3px 0 0;accent-color:var(--green)}
+.blog-checklist{display:grid;gap:7px;margin-top:12px}
+.blog-check-result{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.025);font-size:12px;color:var(--muted)}
+.blog-check-result.ok{color:var(--green);background:rgba(88,184,138,.07)}
+.blog-check-result.fail{color:var(--red);background:rgba(255,107,117,.06)}
+.blog-state{display:inline-flex;padding:3px 8px;border-radius:99px;background:rgba(192,18,27,.15);color:var(--accent2);font-size:11px;font-weight:600}
+.blog-link-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.blog-link-row input{width:auto}
+.blog-link-row:last-child{border-bottom:0}
+.blog-image-preview{max-width:320px;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin:8px 0}
+.blog-image-preview[hidden]{display:none}
+@media(max-width:700px){.blog-ai-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.item{grid-template-columns:72px 1fr}.item .acts{grid-column:1/-1;justify-content:flex-start}.item img,.item .ph{width:72px;height:48px}}
 .preview{max-width:200px;max-height:120px;border-radius:10px;border:1px solid var(--line);margin:0 0 14px;display:block}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#19191f;color:var(--ink);border:1px solid var(--line);padding:11px 20px;border-radius:10px;z-index:50;max-width:92vw;display:none;box-shadow:0 12px 30px rgba(0,0,0,.4)}
@@ -429,16 +457,112 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 
       <section id="tab-blog" hidden>
         <div class="crumb"><h1><span class="home">&#128221;</span> Blog</h1><span class="path">Home &nbsp;·&nbsp; <b>Blog</b></span></div>
         <div class="card">
-          <div class="c-head"><h2 id="bFormTitle">Write a blog post</h2></div>
+          <div class="c-head"><h2 id="bFormTitle">AI Blog Agent</h2><span class="blog-state" id="bReadTime">0 min read</span></div>
+          <p class="blog-guide"><b>Safe AI workflow:</b> AI se draft banane ke liye prompt copy karke apne AI chat (jaise Gemini) mein paste karo. Uska JSON response wapas paste karke import karo. AI ka content hamesha Draft rehta hai; publish se pehle facts aur checklist verify karo.</p>
           <form id="bForm" novalidate>
-            <label>Title<input id="bTitle" maxlength="120" required></label>
-            <label>Short intro <small>(optional, max 300 characters)</small><textarea id="bExcerpt" rows="2" maxlength="300"></textarea></label>
-            <label>Post content <small>(max 10,000 characters; plain text)</small><textarea id="bContent" rows="10" maxlength="10000" required></textarea></label>
-            <label>Cover image <small>(JPG, PNG, WEBP or GIF, up to 2 MB)</small><input id="bCover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
-            <img id="bPreview" class="preview" alt="Current blog cover" hidden>
-            <label class="check-label"><input id="bPublished" type="checkbox"> Publish this post on the portfolio</label>
-            <button class="btn solid" id="bSave" type="submit">Save post</button>
-            <button class="btn" id="bCancel" type="button" hidden>Cancel edit</button>
+            <h3 class="blog-section-title">1. Tumhari brief — AI ko context do</h3>
+            <div class="row2">
+              <label>Focus keyword <small>2–5 words; har post ke liye unique</small><input id="bKeyword" maxlength="80" required></label>
+              <label>Target reader <small>Ek specific line, “everyone” nahi</small><input id="bReader" maxlength="180" required></label>
+            </div>
+            <label>My experience notes <small>3–5 sachche points, har line par ek (required)</small><textarea id="bExperience" rows="4" placeholder="Maine kya kiya, kya hua, kya seekha?" required></textarea></label>
+            <div class="row2">
+              <label>Language<select id="bLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
+              <label>Category<select id="bCategory"><option>Digital Marketing</option><option>Web Development</option><option>AI</option><option>Video Editing</option><option>Content Creation</option><option>Personal Learning</option></select></label>
+            </div>
+
+            <h3 class="blog-section-title">2. AI Blog Agent — pehle outline approve karo</h3>
+            <div class="blog-ai-actions">
+              <button class="btn" type="button" id="bGenerateOutline">Generate Outline</button>
+              <button class="btn" type="button" id="bWriteBlog" disabled>Write Full Blog</button>
+              <button class="btn" type="button" id="bFillSeo">Fill SEO Fields</button>
+              <button class="btn" type="button" id="bCheckBlog">Check My Blog</button>
+              <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a>
+            </div>
+            <label>AI prompt <small>Button se prompt banega aur copy hoga; AI chat mein paste karo</small><textarea id="bPrompt" rows="5" readonly></textarea></label>
+            <div class="blog-ai-grid">
+              <div class="card">
+                <h3>AI response</h3>
+                <label>AI ka JSON response yahan paste karo<textarea id="bAiResponse" rows="8" placeholder='{"outline":["..."]}'></textarea></label>
+                <button class="btn solid" type="button" id="bImportAi">Import AI response</button>
+              </div>
+              <div class="card">
+                <h3>Approved outline</h3>
+                <label>5–8 H2 headings; H3 sirf zarurat par<textarea id="bOutline" rows="8" placeholder="## Section heading" required></textarea></label>
+                <label class="check-label"><input id="bOutlineApproved" type="checkbox"> I reviewed and approve this outline</label>
+              </div>
+            </div>
+
+            <h3 class="blog-section-title">3. AI ke fields — edit aur regenerate kar sakte ho</h3>
+            <div class="row2">
+              <div class="blog-field">
+                <div class="blog-field-head"><label>Title <small>40–65 chars; focus keyword shamil ho</small><input id="bTitle" maxlength="65" required></label><button class="btn sm" type="button" data-ai-field="title">Regenerate</button></div>
+                <div class="blog-ai-actions" id="bTitleOptions" aria-label="AI title options"></div>
+                <span class="blog-counter" id="bTitleCount">0 / 65</span>
+              </div>
+              <div class="blog-field">
+                <div class="blog-field-head"><label>Slug <small>3–6 words; lowercase aur hyphens</small><input id="bSlug" maxlength="90" required></label><button class="btn sm" type="button" data-ai-field="slug">Regenerate</button></div>
+                <span class="blog-counter" id="bCanonical">Canonical: —</span>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="blog-field"><div class="blog-field-head"><label>Meta title <small>Keyword start mein; format: Blog Title | Manpreet Sirohi</small><input id="bMetaTitle" maxlength="60"></label><button class="btn sm" type="button" data-ai-field="meta_title">Regenerate</button></div><span class="blog-counter" id="bMetaTitleCount">0 / 60</span></div>
+              <div class="blog-field"><div class="blog-field-head"><label>Meta description <small>140–160 chars; keyword ek baar</small><textarea id="bMetaDescription" rows="2" maxlength="160"></textarea></label><button class="btn sm" type="button" data-ai-field="meta_description">Regenerate</button></div><span class="blog-counter" id="bMetaDescriptionCount">0 / 160</span></div>
+            </div>
+            <div class="row2">
+              <div class="blog-field"><div class="blog-field-head"><label>Excerpt <small>Blog list summary, max 200 chars</small><textarea id="bExcerpt" rows="2" maxlength="200"></textarea></label><button class="btn sm" type="button" data-ai-field="excerpt">Regenerate</button></div><span class="blog-counter" id="bExcerptCount">0 / 200</span></div>
+              <div class="blog-field"><div class="blog-field-head"><label>Tags <small>3–6 reusable, lowercase tags; comma-separated</small><input id="bTags" placeholder="seo, content, beginners"></label><button class="btn sm" type="button" data-ai-field="tags">Regenerate</button></div></div>
+            </div>
+            <div class="row2">
+              <div>
+                <label>Cover image — upload or HTTPS image URL<small>JPG/PNG/WEBP; upload auto-compressed below 300 KB</small><input id="bCover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <label>Or paste direct image URL<input id="bCoverUrl" type="url" placeholder="https://example.com/image.jpg"></label>
+                <img id="bPreview" class="blog-image-preview" alt="Cover preview" hidden>
+              </div>
+              <div class="blog-field"><div class="blog-field-head"><label>Image alt text <small>5–15 words; describe the image</small><input id="bCoverAlt" maxlength="180"></label><button class="btn sm" type="button" data-ai-field="cover_alt">Regenerate</button></div></div>
+            </div>
+
+            <h3 class="blog-section-title">4. Article, FAQs aur internal links</h3>
+            <div class="blog-field">
+              <div class="blog-field-head"><label>Blog content <small>800–1500 words; Markdown headings (## H2, ### H3); no H1</small><textarea id="bContent" rows="18" required></textarea></label><button class="btn sm" type="button" data-ai-field="content">Regenerate</button></div>
+              <span class="blog-counter" id="bWordCount">0 words (target 800–1500)</span>
+            </div>
+            <div class="blog-ai-grid">
+              <div class="card">
+                <div class="blog-field-head"><h3>FAQs <small>3–5 genuine questions, 2–4 line answers</small></h3><button class="btn sm" type="button" data-ai-field="faqs">Regenerate</button></div>
+                <textarea id="bFaqs" rows="8" placeholder="Q: ...&#10;A: ..."></textarea>
+              </div>
+              <div class="card">
+                <div class="blog-field-head"><h3>Internal links <small>Choose only published posts</small></h3><button class="btn sm" type="button" data-ai-field="internal_links">Regenerate</button></div>
+                <div id="bInternalLinks"><p class="empty">Published blog links load here.</p></div>
+              </div>
+            </div>
+
+            <h3 class="blog-section-title">5. Facts to check — har item verify karo</h3>
+            <div class="blog-ai-actions"><button class="btn" type="button" id="bExtractFacts">Build facts checklist</button><button class="btn sm" type="button" data-ai-field="facts_to_check">Ask AI to list facts</button></div>
+            <label>Facts to check <small>AI ka har number, naam, date, measurement ya factual claim yahan alag item ho</small><textarea id="bFactsInput" rows="4" placeholder="One fact per line"></textarea></label>
+            <div id="bFactsList" class="blog-checks"></div>
+
+            <h3 class="blog-section-title">6. Review, SEO score and publishing</h3>
+            <div class="row2">
+              <label>Status<select id="bStatus"><option value="draft">Draft — only admin</option><option value="scheduled">Scheduled</option><option value="published">Published</option></select></label>
+              <label>Schedule date &amp; time<input id="bScheduledAt" type="datetime-local" disabled></label>
+            </div>
+            <div class="row2">
+              <label>Author<input id="bAuthor" value="Manpreet Sirohi" readonly></label>
+              <label>Automatic details<input id="bAutoDetails" readonly value="Publish date, updated date and canonical are set on save"></label>
+            </div>
+            <label class="check-label"><input id="bFactsChecked" type="checkbox"> Maine saare facts verify kar liye hain</label>
+            <label class="check-label"><input id="bContentReviewed" type="checkbox"> Maine poora blog padh liya hai; experience sach hai</label>
+            <label class="check-label"><input id="bImageRights" type="checkbox"> Image meri hai ya use karne ki permission hai</label>
+            <label class="check-label"><input id="bLinksChecked" type="checkbox"> Maine 2–3 internal links click karke check kiye hain</label>
+            <label class="check-label"><input id="bNoIndex" type="checkbox"> Hide from Google (noindex)</label>
+            <p class="blog-guide" id="bSeoSummary">Check My Blog dabao. Publish tabhi hoga jab checklist ke sab points green hon aur facts verify hon.</p>
+            <div id="bSeoChecklist" class="blog-checklist"></div>
+            <div class="blog-ai-actions">
+              <button class="btn solid" id="bSave" type="submit">Save Draft</button>
+              <button class="btn" id="bCancel" type="button" hidden>Cancel edit</button>
+            </div>
           </form>
         </div>
         <div class="card">
@@ -747,7 +871,349 @@ $('#pForm').addEventListener('submit',function(e){
 });
 
 /* ---------- blog ---------- */
-var blogPosts=[],bEditing=null,bCoverUrl=null;
+var blogPosts=[],bEditing=null,bCoverUrl=null,bFacts=[],bTitleOptions=[],bImageUrlValid=false,bPreviewObjectUrl=null,bSaving=false;
+var BLOG_BASE='https://manpreet-portfolio-six.vercel.app';
+function blogWordCount(text){return (text.trim().match(/\S+/g)||[]).length}
+function blogSlug(text){return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function blogPostIsPublic(post){return post.status==='published'||(post.status==='scheduled'&&post.scheduled_at&&new Date(post.scheduled_at)<=new Date())||(!post.status&&post.is_published)}
+function blogJson(value){return JSON.stringify(value||[])}
+function fillBlogInternalLinks(selected){
+  var box=$('#bInternalLinks');box.textContent='';
+  var available=blogPosts.filter(function(post){return post.id!== (bEditing&&bEditing.id)&&blogPostIsPublic(post)&&post.slug});
+  if(!available.length){box.appendChild(mk('p','empty','Publish at least two posts to create verified internal links.'));return}
+  available.forEach(function(post){
+    var row=mk('label','blog-link-row'),input=document.createElement('input');
+    input.type='checkbox';input.value=post.slug;input.checked=(selected||[]).some(function(link){return link.slug===post.slug});
+    row.appendChild(input);row.appendChild(mk('span','',post.title+' — /blog/'+post.slug));box.appendChild(row);
+  });
+}
+function selectedBlogLinks(){
+  return Array.prototype.slice.call($('#bInternalLinks').querySelectorAll('input:checked')).map(function(input){
+    var post=blogPosts.find(function(item){return item.slug===input.value});
+    return post?{title:post.title,slug:post.slug}:null;
+  }).filter(Boolean);
+}
+function parseBlogFaqs(text){
+  var blocks=text.split(/\n(?=Q\s*[:：])/i).map(function(block){return block.trim()}).filter(Boolean);
+  return blocks.map(function(block){
+    var match=block.match(/^Q\s*[:：]\s*(.+?)(?:\r?\n)+A\s*[:：]\s*([\s\S]+)$/i);
+    return match?{question:match[1].trim(),answer:match[2].trim()}:null;
+  }).filter(Boolean);
+}
+function blogFaqText(faqs){
+  return (faqs||[]).map(function(faq){return 'Q: '+(faq.question||'')+'\nA: '+(faq.answer||'')}).join('\n\n');
+}
+function setBlogCount(id,text,max,suffix){
+  var el=$(id);if(el)el.textContent=(text.length||0)+' / '+max+(suffix||'');
+}
+function setBlogPrompt(prompt){
+  $('#bPrompt').value=prompt;$('#bPrompt').focus();$('#bPrompt').select();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(prompt).then(function(){toast('Prompt copied. Gemini kholo, paste karo, phir JSON response yahan import karo.','ok')})
+      .catch(function(){toast('Prompt box mein ready hai. Ctrl+C karke AI chat mein paste karo.','err')});
+  }else toast('Prompt box mein ready hai. Ctrl+C karke AI chat mein paste karo.','ok');
+}
+function blogContext(){
+  return {
+    focus_keyword:$('#bKeyword').value.trim(),experience_notes:$('#bExperience').value.split(/\n/).map(function(x){return x.trim()}).filter(Boolean),
+    target_reader:$('#bReader').value.trim(),language:$('#bLanguage').value,category:$('#bCategory').value,
+    title:$('#bTitle').value.trim(),outline:$('#bOutline').value.trim(),content:$('#bContent').value.trim(),
+    published_blogs:blogPosts.filter(blogPostIsPublic).map(function(post){return {title:post.title,slug:post.slug,url:BLOG_BASE+'/blog/'+post.slug}})
+  };
+}
+var BLOG_AI_RULES='Rules: write only in the selected language; never invent facts, numbers, dates, quotes, prices, or personal experiences; use only the supplied experience notes; use Indian units (metres, kg, ₹); stay on topic; no clickbait or false promises; use only the supplied published blog links; put every factual claim/number in facts_to_check; obey all field lengths; save as Draft only. Return valid JSON only, with no Markdown fences.';
+function loadBlogPosts(){
+  sb.from('blog_posts').select('*').order('created_at',{ascending:false}).then(function(r){
+    var box=$('#bList');box.textContent='';
+    if(r.error){box.appendChild(mk('p','empty','Could not load blog posts: '+r.error.message));return}
+    blogPosts=r.data||[];
+    fillBlogInternalLinks(selectedBlogLinks());
+    if(!blogPosts.length)box.appendChild(mk('p','empty','No blog posts yet. Start with your focus keyword and real experience notes.'));
+    blogPosts.forEach(function(post){
+      var item=mk('div','item blog-item'),cover=safeUrl(post.cover_url);
+      if(cover){var image=document.createElement('img');image.src=cover;image.alt=post.cover_alt||'';item.appendChild(image)}
+      else item.appendChild(mk('div','ph','No cover'));
+      var mid=mk('div');mid.appendChild(mk('b','',post.title));
+      mid.appendChild(mk('p','',post.excerpt||((post.content||'').slice(0,160))));
+      mid.appendChild(mk('p','',post.status|| (post.is_published?'Published':'Draft')));
+      if(post.slug)mid.appendChild(mk('p','',BLOG_BASE+'/blog/'+post.slug));
+      item.appendChild(mid);
+      var acts=mk('div','acts');
+      acts.appendChild(btn('Edit','',function(){editBlogPost(post)}));
+      acts.appendChild(btn('Delete','danger',function(){removeRow('blog_posts',post,post.title,loadBlogPosts)}));
+      item.appendChild(acts);box.appendChild(item);
+    });
+  }).catch(function(err){
+    var box=$('#bList');box.textContent='';
+    box.appendChild(mk('p','empty','Could not load blog posts: '+(err&&err.message||'Please try again.')));
+  });
+}
+function drawBlogFacts(){
+  var box=$('#bFactsList');box.textContent='';
+  bFacts.forEach(function(fact,index){
+    var row=mk('label','blog-check'+(fact.checked?' ok':'')),input=document.createElement('input');
+    input.type='checkbox';input.checked=!!fact.checked;input.dataset.factIndex=index;
+    row.appendChild(input);row.appendChild(mk('span','',fact.text));box.appendChild(row);
+  });
+}
+function updateBlogPreview(){
+  var title=$('#bTitle').value.trim(),slug=$('#bSlug').value.trim(),file=$('#bCover').files&&$('#bCover').files[0],cover=$('#bCoverUrl').value.trim()||bCoverUrl;
+  setBlogCount('#bTitleCount',$('#bTitle').value,65);
+  setBlogCount('#bMetaTitleCount',$('#bMetaTitle').value,60);
+  setBlogCount('#bMetaDescriptionCount',$('#bMetaDescription').value,160);
+  setBlogCount('#bExcerptCount',$('#bExcerpt').value,200);
+  $('#bWordCount').textContent=blogWordCount($('#bContent').value)+' words (target 800–1500)';
+  $('#bReadTime').textContent=Math.max(1,Math.ceil(blogWordCount($('#bContent').value)/200))+' min read';
+  $('#bCanonical').textContent='Canonical: '+(slug?BLOG_BASE+'/blog/'+slug:'—');
+  $('#bSave').textContent=$('#bStatus').value==='published'?'Publish post':$('#bStatus').value==='scheduled'?'Schedule post':'Save Draft';
+  $('#bScheduledAt').disabled=$('#bStatus').value!=='scheduled';
+  if(file){
+    bImageUrlValid=true;$('#bPreview').alt=$('#bCoverAlt').value||'Cover image preview';$('#bPreview').hidden=false;
+  }else{
+    var url=cover&&/^https:\/\//i.test(cover)?cover:'';
+    if(url){
+      if($('#bPreview').dataset.url!==url){bImageUrlValid=false;$('#bPreview').dataset.url=url;$('#bPreview').src=url}
+      $('#bPreview').alt=$('#bCoverAlt').value||'Cover image preview';
+      $('#bPreview').onerror=function(){bImageUrlValid=false;this.hidden=true;toast('Image URL load nahi hui; direct image link check karo.','err');checkBlog()};
+      $('#bPreview').onload=function(){bImageUrlValid=true;this.hidden=false;checkBlog()};
+      if($('#bPreview').complete&&$('#bPreview').naturalWidth>0)bImageUrlValid=true;
+    }else{bImageUrlValid=false;$('#bPreview').hidden=true;$('#bPreview').removeAttribute('src');$('#bPreview').dataset.url=''}
+  }
+  return title;
+}
+function editBlogPost(post){
+  bEditing=post;bCoverUrl=post.cover_url||null;bTitleOptions=[];bImageUrlValid=false;
+  $('#bForm').reset();$('#bFormTitle').textContent='Edit blog post';
+  $('#bKeyword').value=post.focus_keyword||'';$('#bExperience').value=(post.experience_notes||[]).join('\n');
+  $('#bReader').value=post.target_reader||'';$('#bLanguage').value=post.language||'English';$('#bCategory').value=post.category||'Digital Marketing';
+  $('#bTitle').value=post.title||'';$('#bSlug').value=post.slug||blogSlug(post.title||'');
+  $('#bSlug').dataset.edited='true';
+  $('#bMetaTitle').value=post.meta_title||'';$('#bMetaDescription').value=post.meta_description||'';
+  $('#bExcerpt').value=post.excerpt||'';$('#bTags').value=(post.tags||[]).join(', ');
+  $('#bCoverUrl').value=post.cover_url&&/^https:\/\//i.test(post.cover_url)?post.cover_url:'';
+  $('#bCoverAlt').value=post.cover_alt||'';$('#bContent').value=post.content||'';
+  $('#bOutline').value=post.outline||'';$('#bOutlineApproved').checked=!!post.outline_approved;
+  $('#bFaqs').value=blogFaqText(post.faqs||[]);$('#bStatus').value=post.status||(post.is_published?'published':'draft');
+  if(post.scheduled_at){var localSchedule=new Date(post.scheduled_at);localSchedule.setMinutes(localSchedule.getMinutes()-localSchedule.getTimezoneOffset());$('#bScheduledAt').value=localSchedule.toISOString().slice(0,16)}else $('#bScheduledAt').value='';
+  $('#bAuthor').value=post.author_name||'Manpreet Sirohi';$('#bFactsChecked').checked=!!post.facts_checked;
+  $('#bContentReviewed').checked=false;$('#bImageRights').checked=false;$('#bLinksChecked').checked=false;$('#bNoIndex').checked=!!post.hide_from_google;
+  bFacts=(post.facts_to_check||[]).map(function(f){return typeof f==='string'?{text:f,checked:false}:{text:f.text||'',checked:!!f.checked}});
+  $('#bFactsInput').value=bFacts.map(function(f){return f.text}).join('\n');
+  drawBlogFacts();fillBlogInternalLinks(post.internal_links||[]);
+  $('#bFormTitle').textContent='Edit blog post';$('#bCancel').hidden=false;
+  if(bCoverUrl){$('#bPreview').src=bCoverUrl;$('#bPreview').alt=post.cover_alt||'Cover preview';$('#bPreview').hidden=false}
+  updateBlogPreview();checkBlog();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetBForm(){
+  bEditing=null;bCoverUrl=null;bFacts=[];bTitleOptions=[];bImageUrlValid=false;
+  if(bPreviewObjectUrl){URL.revokeObjectURL(bPreviewObjectUrl);bPreviewObjectUrl=null}
+  $('#bForm').reset();$('#bFormTitle').textContent='AI Blog Agent';$('#bAuthor').value='Manpreet Sirohi';
+  $('#bSlug').dataset.edited='';
+  $('#bCancel').hidden=true;$('#bPreview').hidden=true;$('#bTitleOptions').textContent='';
+  $('#bWriteBlog').disabled=true;
+  $('#bFactsList').textContent='';$('#bAiResponse').value='';$('#bPrompt').value='';
+  $('#bFactsInput').value='';
+  fillBlogInternalLinks([]);updateBlogPreview();checkBlog();
+}
+function renderBlogTitleOptions(options){
+  var box=$('#bTitleOptions');box.textContent='';bTitleOptions=options||[];
+  bTitleOptions.slice(0,3).forEach(function(title,index){
+    var label=mk('label','blog-link-row'),radio=document.createElement('input');
+    radio.type='radio';radio.name='blogTitleOption';radio.value=title;
+    radio.addEventListener('change',function(){$('#bTitle').value=title;updateBlogPreview();checkBlog()});
+    label.appendChild(radio);label.appendChild(mk('span','',(index+1)+'. '+title));box.appendChild(label);
+  });
+}
+function importBlogAiResponse(){
+  var raw=$('#bAiResponse').value.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  var data;
+  try{data=JSON.parse(raw)}catch(error){toast('Valid JSON response paste karo. Gemini se “valid JSON only” format maango.','err');return}
+  if(data.outline){
+    $('#bOutline').value=Array.isArray(data.outline)?data.outline.map(function(h){return /^#{2,3}\s/.test(h)?h:'## '+h}).join('\n\n'):data.outline;
+    $('#bOutlineApproved').checked=false;
+  }
+  if(Array.isArray(data.title_options))renderBlogTitleOptions(data.title_options);
+  ['title','slug','meta_title','meta_description','excerpt','cover_alt','content'].forEach(function(key){
+    var ids={title:'bTitle',slug:'bSlug',meta_title:'bMetaTitle',meta_description:'bMetaDescription',excerpt:'bExcerpt',cover_alt:'bCoverAlt',content:'bContent'};
+    if(typeof data[key]==='string')$('#'+ids[key]).value=data[key];
+  });
+  if(Array.isArray(data.tags))$('#bTags').value=data.tags.join(', ');
+  if(Array.isArray(data.faqs))$('#bFaqs').value=blogFaqText(data.faqs);
+  else if(typeof data.faqs==='string')$('#bFaqs').value=data.faqs;
+  if(Array.isArray(data.facts_to_check))bFacts=data.facts_to_check.map(function(f){return {text:typeof f==='string'?f:(f.text||''),checked:false}}).filter(function(f){return f.text});
+  $('#bFactsInput').value=bFacts.map(function(f){return f.text}).join('\n');
+  if(Array.isArray(data.internal_links)){
+    var allowed=blogPosts.filter(blogPostIsPublic).map(function(post){return post.slug});
+    var requested=data.internal_links.map(function(link){return typeof link==='string'?link:(link.slug||'')});
+    if(requested.some(function(slug){return allowed.indexOf(slug)<0}))toast('Unknown AI links were ignored; only published posts can be linked.','err');
+    fillBlogInternalLinks(requested.filter(function(slug){return allowed.indexOf(slug)>=0}).map(function(slug){return {slug:slug}}));
+  }
+  $('#bStatus').value='draft';$('#bFactsChecked').checked=false;$('#bContentReviewed').checked=false;
+  drawBlogFacts();updateBlogPreview();checkBlog();
+  toast('AI response import hua as Draft. Har field ko review/edit karo.','ok');
+}
+function buildBlogPrompt(kind,field){
+  var c=blogContext(),published=c.published_blogs;
+  if(kind==='outline')return 'Act as a careful SEO blog editor for Manpreet Sirohi. Create an outline only, not the article. Provide 5–8 H2 headings, optional H3 nested under an H2, include the focus keyword in one H2, and include 3–5 FAQ question ideas. Return JSON: {"outline":["## Heading", "### Subheading"],"faqs":[{"question":"...","answer":"..."}]}. '+BLOG_AI_RULES+'\nBrief: '+JSON.stringify(c);
+  if(kind==='write')return 'Write a useful, original 800–1500 word blog using the approved outline. Start with a 2–3 line intro containing the focus keyword; use short paragraphs, helpful bullets, 5–8 H2s (never H1), include experience notes in at least two places, and end with a conclusion. Return JSON with title_options (3 options, 40–65 chars each, keyword included), title (one selected option), slug (3–6 hyphenated words), meta_title (<=60 chars; keyword near start; “ | Manpreet Sirohi”), meta_description (140–160 chars, keyword once), excerpt (<=200 chars), tags (3–6 lowercase), cover_alt (5–15 words), content (Markdown), faqs (3–5 Q/A), internal_links (2–3 objects with exact slug from supplied list), facts_to_check (every factual claim/number). Never invent cover images. '+BLOG_AI_RULES+'\nBrief: '+JSON.stringify(c);
+  if(kind==='seo')return 'Fill only the SEO/editorial fields for the supplied content. Return JSON keys title_options (3), title, slug, meta_title, meta_description, excerpt, tags, cover_alt, faqs, internal_links (only exact slugs from the supplied published blogs), facts_to_check. Do not change or rewrite the article content. '+BLOG_AI_RULES+'\nBrief: '+JSON.stringify(c)+'\nPublished blogs (the only allowed internal links): '+JSON.stringify(published);
+  if(kind==='field')return 'Regenerate only this field: '+field+'. Return JSON with only that key. Follow the relevant length/rules in the Blog Agent guide, use the focus keyword naturally, do not invent facts or experiences. Current brief/content: '+JSON.stringify(c)+'\n'+BLOG_AI_RULES+'\nPublished blogs: '+JSON.stringify(published);
+  return 'Review the complete article for factual claims. Return JSON {"facts_to_check":["each checkable fact, number, date, name, measurement or claim"]}. Do not assert the claims are true. Article: '+c.content+'\n'+BLOG_AI_RULES;
+}
+function compressBlogImage(file){
+  if(!file||['image/jpeg','image/png','image/webp'].indexOf(file.type)<0)return Promise.reject(new Error('Cover ke liye JPG, PNG ya WEBP select karo.'));
+  return createImageBitmap(file).then(function(bitmap){
+    var scale=Math.min(1,1600/bitmap.width,1600/bitmap.height),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+    function encode(quality,attempt){
+      return new Promise(function(resolve,reject){
+        canvas.toBlob(function(blob){
+          if(!blob){reject(new Error('Image compress nahi ho payi.'));return}
+          if(blob.size<=300*1024){resolve(new File([blob],'blog-cover.webp',{type:blob.type}));return}
+          if(attempt>=6){reject(new Error('Image 300 KB se kam nahi ho payi. Chhoti image try karo.'));return}
+          canvas.width=Math.round(canvas.width*.82);canvas.height=Math.round(canvas.height*.82);
+          var img=new Image();img.onload=function(){ctx.drawImage(img,0,0,canvas.width,canvas.height);encode(Math.max(.45,quality-.07),attempt+1).then(resolve,reject)};
+          img.onerror=function(){reject(new Error('Compressed image dobara process nahi ho payi.'))};img.src=URL.createObjectURL(blob);
+        },'image/webp',quality);
+      });
+    }
+    return encode(.82,0);
+  }).catch(function(error){throw new Error(error.message||'Image compress karne mein problem hui.')});
+}
+function checkBlog(){
+  var c=blogContext(),keyword=c.focus_keyword.toLowerCase(),content=c.content,lines=content.split(/\r?\n/);
+  var h1=lines.filter(function(line){return /^#\s/.test(line)}).length,h2=lines.filter(function(line){return /^##\s/.test(line)}),h4=lines.some(function(line){return /^####\s/.test(line)});
+  var words=blogWordCount(content),slug=$('#bSlug').value.trim(),parts=slug.split('-').filter(Boolean),meta=$('#bMetaDescription').value.trim();
+  var metaTitlePosition=$('#bMetaTitle').value.toLowerCase().indexOf(keyword);
+  var tags=$('#bTags').value.split(',').map(function(x){return x.trim()}).filter(Boolean),faqs=parseBlogFaqs($('#bFaqs').value),links=selectedBlogLinks();
+  var existing=blogPosts.some(function(post){return post.slug===slug&&(!bEditing||post.id!==bEditing.id)});
+  var notes=c.experience_notes,hasExperience=notes.length>=3&&notes.length<=5&&notes.filter(function(note){return note.length>0&&content.toLowerCase().indexOf(note.toLowerCase())>=0}).length>=2;
+  var cover=($('#bCoverUrl').value.trim()||bCoverUrl||'').trim(),coverAlt=$('#bCoverAlt').value.trim(),altWords=blogWordCount(coverAlt);
+  var results=[
+    ['Focus keyword title/slug/intro/H2/meta mein hai',!!keyword&&$('#bTitle').value.toLowerCase().includes(keyword)&&slug.toLowerCase().includes(blogSlug(keyword))&&content.slice(0,300).toLowerCase().includes(keyword)&&h2.some(function(h){return h.toLowerCase().includes(keyword)})&&meta.toLowerCase().includes(keyword)&&metaTitlePosition>=0&&metaTitlePosition<=2],
+    ['Title 40–65 characters aur honest hai',$('#bTitle').value.trim().length>=40&&$('#bTitle').value.trim().length<=65],
+    ['Meta title 60 characters ya kam hai',!!$('#bMetaTitle').value.trim()&&$('#bMetaTitle').value.length<=60],
+    ['Meta description 140–160 characters hai',meta.length>=140&&meta.length<=160],
+    ['Slug lowercase, unique aur 3–6 words ka hai',/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)&&parts.length>=3&&parts.length<=6&&!existing],
+    ['Blog content 800–1500 words ka hai',words>=800&&words<=1500],
+    ['Sirf ek page H1; content mein H1 nahi; 5–8 H2, H2→H3 order hai',h1===0&&h2.length>=5&&h2.length<=8&&!h4&&!/^###\s/m.test(content.slice(0,content.search(/^##\s/m)<0?content.length:content.search(/^##\s/m)))],
+    ['Cover image aur descriptive alt text added hai',(/^https:\/\//i.test(cover)||($('#bCover').files&&$('#bCover').files.length>0))&&bImageUrlValid&&altWords>=5&&altWords<=15],
+    ['Article ke andar images hon to un sabke alt text sahi hain',(content.match(/!\[([^\]]*)\]\(https:\/\/[^)\s]+\)/g)||[]).every(function(markdownImage){var alt=markdownImage.match(/^!\[([^\]]*)\]/);var count=alt?blogWordCount(alt[1]):0;return count>=5&&count<=15})],
+    ['2–3 existing published internal links selected hain',links.length>=2&&links.length<=3],
+    ['Tags 3–6 aur lowercase hain',tags.length>=3&&tags.length<=6&&tags.every(function(tag){return tag===tag.toLowerCase()&&blogWordCount(tag)<=3})],
+    ['Outline reviewed/approved hai',$('#bOutlineApproved').checked&&h2.length>=5&&h2.length<=8],
+    ['3–5 FAQ questions with answers added hain',faqs.length>=3&&faqs.length<=5],
+    ['3–5 real experience notes; at least two appear in article',hasExperience],
+    ['Facts list hai aur har item manually checked hai',bFacts.length>0&&bFacts.every(function(f){return f.checked})],
+    ['Full article reviewed hai', $('#bContentReviewed').checked],
+    ['Image ownership/licence confirmed hai', $('#bImageRights').checked],
+    ['Internal links manually click karke check kiye hain',$('#bLinksChecked').checked],
+    ['Facts Checked confirmation tick hai',$('#bFactsChecked').checked]
+  ];
+  var box=$('#bSeoChecklist');box.textContent='';
+  results.forEach(function(item){var row=mk('div','blog-check-result '+(item[1]?'ok':'fail'));row.appendChild(mk('span','',item[1]?'✓':'○'));row.appendChild(mk('span','',item[0]));box.appendChild(row)});
+  var score=results.filter(function(item){return item[1]}).length;
+  $('#bSeoSummary').textContent='SEO checklist: '+score+'/'+results.length+' complete. '+(score===results.length?'All checks green.':'Publish ke liye saare checks complete karo.');
+  $('#bSave').disabled=bSaving||($('#bStatus').value!=='draft'&&score!==results.length);
+  $('#bWriteBlog').disabled=!$('#bOutlineApproved').checked;
+  return results.every(function(item){return item[1]});
+}
+$('#bCancel').addEventListener('click',resetBForm);
+$('#bRefresh').addEventListener('click',loadBlogPosts);
+$('#bGenerateOutline').addEventListener('click',function(){
+  var c=blogContext();if(!c.focus_keyword||c.experience_notes.length<3||!c.target_reader){toast('Focus keyword, 3–5 experience notes aur target reader pehle bharo.','err');return}
+  setBlogPrompt(buildBlogPrompt('outline'));
+});
+$('#bWriteBlog').addEventListener('click',function(){
+  if(!$('#bOutlineApproved').checked||!$('#bOutline').value.trim()){toast('Pehle outline review karke approve karo.','err');return}
+  $('#bStatus').value='draft';setBlogPrompt(buildBlogPrompt('write'));
+});
+$('#bOutlineApproved').addEventListener('change',function(){$('#bWriteBlog').disabled=!this.checked});
+$('#bFillSeo').addEventListener('click',function(){if(!$('#bContent').value.trim()){toast('SEO fields se pehle article content paste karo.','err');return}setBlogPrompt(buildBlogPrompt('seo'))});
+$('#bCheckBlog').addEventListener('click',checkBlog);
+$('#bImportAi').addEventListener('click',importBlogAiResponse);
+$('#bExtractFacts').addEventListener('click',function(){
+  var matches=$('#bContent').value.match(/(?:₹\s?[\d,]+(?:\.\d+)?|\b(?:19|20)\d{2}\b|\b\d+(?:[.,]\d+)?\s?(?:%|kg|g|km|m|cm|hours?|days?|weeks?|months?|years?)?\b)/gi)||[];
+  var unique=matches.filter(function(value,index){return matches.indexOf(value)===index});
+  if(!unique.length){toast('Numbers/dates nahi mile. AI se facts list generate karke verify karo.','err');return}
+  bFacts=unique.map(function(value){return {text:'Verify this claim/value: '+value,checked:false}});
+  $('#bFactsInput').value=bFacts.map(function(f){return f.text}).join('\n');drawBlogFacts();
+  toast(unique.length+' fact candidates listed. Har claim ko context ke saath check karo.','ok');checkBlog();
+});
+$('#bFactsList').addEventListener('change',function(e){
+  var i=Number(e.target.dataset.factIndex);if(Number.isInteger(i)&&bFacts[i]){bFacts[i].checked=e.target.checked;drawBlogFacts();checkBlog()}
+});
+$('#bFactsInput').addEventListener('input',function(){
+  bFacts=this.value.split(/\n/).map(function(text){return text.trim()}).filter(Boolean).map(function(text){return {text:text,checked:false}});
+  $('#bFactsChecked').checked=false;drawBlogFacts();checkBlog();
+});
+$('#bTitleOptions').addEventListener('change',updateBlogPreview);
+document.querySelectorAll('[data-ai-field]').forEach(function(button){
+  button.addEventListener('click',function(){setBlogPrompt(buildBlogPrompt('field',button.dataset.aiField))});
+});
+$('#bTitle').addEventListener('input',function(){if(!$('#bSlug').dataset.edited)$('#bSlug').value=blogSlug(this.value);updateBlogPreview();checkBlog()});
+$('#bSlug').addEventListener('input',function(){this.dataset.edited='true';updateBlogPreview();checkBlog()});
+['bKeyword','bExperience','bReader','bLanguage','bCategory','bMetaTitle','bMetaDescription','bExcerpt','bTags','bCoverAlt','bContent','bFaqs','bStatus','bScheduledAt','bFactsChecked','bContentReviewed','bImageRights','bNoIndex'].forEach(function(id){
+  var element=$('#'+id);element.addEventListener('input',function(){updateBlogPreview();checkBlog()});element.addEventListener('change',function(){updateBlogPreview();checkBlog()});
+});
+$('#bContent').addEventListener('input',function(){
+  $('#bContentReviewed').checked=false;$('#bFactsChecked').checked=false;
+  bFacts=bFacts.map(function(f){return {text:f.text,checked:false}});drawBlogFacts();checkBlog();
+});
+$('#bInternalLinks').addEventListener('change',checkBlog);
+$('#bCover').addEventListener('change',function(){
+  var file=this.files&&this.files[0];if(!file)return;
+  $('#bCoverUrl').value='';bCoverUrl=null;bImageUrlValid=true;
+  if(bPreviewObjectUrl)URL.revokeObjectURL(bPreviewObjectUrl);
+  bPreviewObjectUrl=URL.createObjectURL(file);$('#bPreview').dataset.url='';$('#bPreview').src=bPreviewObjectUrl;$('#bPreview').hidden=false;
+  updateBlogPreview();checkBlog();
+});
+$('#bCoverUrl').addEventListener('input',function(){
+  if(this.value.trim())$('#bCover').value='';
+  if(this.value.trim()||bEditing){bCoverUrl=null;if(bPreviewObjectUrl){URL.revokeObjectURL(bPreviewObjectUrl);bPreviewObjectUrl=null}}
+  updateBlogPreview();checkBlog();
+});
+$('#bForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!$('#bKeyword').value.trim()||blogContext().experience_notes.length<3||!$('#bReader').value.trim()||!$('#bTitle').value.trim()||!$('#bSlug').value.trim()||!$('#bContent').value.trim()){
+    toast('Focus keyword, 3–5 true experience points, reader, title, slug aur content required hain.','err');return
+  }
+  var status=$('#bStatus').value;
+  if(status!=='draft'&&!checkBlog()){toast('Publish/Schedule locked hai. SEO checklist ke saare points green karo.','err');return}
+  var scheduledAt=$('#bScheduledAt').value?new Date($('#bScheduledAt').value).toISOString():null;
+  if(status==='scheduled'&&(!scheduledAt||new Date(scheduledAt)<=new Date())){toast('Schedule ke liye future date/time choose karo.','err');return}
+  if(bEditing&&bEditing.status!=='draft'&&bEditing.slug!==$('#bSlug').value.trim()){toast('Publish hone ke baad slug change nahi kar sakte; naya post banao.','err');return}
+  var title=$('#bTitle').value.trim(),slug=$('#bSlug').value.trim(),content=$('#bContent').value.trim();
+  var tags=$('#bTags').value.split(',').map(function(t){return t.trim().toLowerCase()}).filter(Boolean);
+  var facts=bFacts.map(function(f){return {text:f.text,checked:!!f.checked}});
+  var coverFile=$('#bCover').files&&$('#bCover').files[0];
+  var externalCover=$('#bCoverUrl').value.trim();
+  if(externalCover&&!/^https:\/\//i.test(externalCover)){toast('Image URL https:// se shuru hona chahiye.','err');return}
+  bSaving=true;$('#bSave').disabled=true;
+  var upload=coverFile?compressBlogImage(coverFile).then(function(file){return uploadImage(file,'blog')}):Promise.resolve(externalCover||bCoverUrl);
+  upload.then(function(cover){
+    var now=new Date().toISOString();
+    var row={
+      title:title,slug:slug,focus_keyword:$('#bKeyword').value.trim(),experience_notes:blogContext().experience_notes,
+      target_reader:$('#bReader').value.trim(),language:$('#bLanguage').value,meta_title:$('#bMetaTitle').value.trim(),
+      meta_description:$('#bMetaDescription').value.trim(),excerpt:$('#bExcerpt').value.trim(),category:$('#bCategory').value,
+      tags:tags,cover_url:cover||null,cover_alt:$('#bCoverAlt').value.trim(),content:content,outline:$('#bOutline').value.trim(),
+      outline_approved:$('#bOutlineApproved').checked,faqs:parseBlogFaqs($('#bFaqs').value),internal_links:selectedBlogLinks(),
+      facts_to_check:facts,facts_checked:$('#bFactsChecked').checked,hide_from_google:$('#bNoIndex').checked,
+      status:status,scheduled_at:status==='scheduled'?scheduledAt:null,is_published:status!=='draft',
+      author_name:$('#bAuthor').value.trim()||'Manpreet Sirohi',updated_at:now
+    };
+    if(status==='published')row.published_at=bEditing&&bEditing.status==='published'?(bEditing.published_at||now):now;
+    if(status==='scheduled')row.published_at=scheduledAt;
+    if(bEditing)return sb.from('blog_posts').update(row).eq('id',bEditing.id).select();
+    row.created_at=now;return sb.from('blog_posts').insert(row).select();
+  }).then(function(r){
+    bSaving=false;checkBlog();
+    if(r.error||!r.data||!r.data.length){toast('Could not save blog post: '+(r.error&&r.error.message||'Please check that blog.sql migration ran and you are the admin.'),'err');return}
+    toast(status==='published'?'Blog published.':status==='scheduled'?'Blog scheduled.':'Draft saved.','ok');resetBForm();loadBlogPosts();
+  }).catch(function(err){bSaving=false;checkBlog();toast('Could not save blog post: '+err.message,'err')});
+});
 function loadBlogPosts(){
   sb.from('blog_posts').select('*').order('created_at',{ascending:false}).then(function(r){
     var box=$('#bList');box.textContent='';

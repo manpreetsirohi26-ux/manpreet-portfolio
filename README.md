@@ -8,9 +8,12 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 |---|---|
 | `index.html` | Aapka portfolio (design wahi, data Supabase se) |
 | `blog.html` | Published blog posts ka alag page |
-| `admin.html` | Admin page (login, projects, tools, page text, visitor message inbox, portfolio profile and settings) |
+| `admin.html` | Admin page (login, projects, AI-assisted blog workflow, tools, page text, inbox, profile and settings) |
+| `api/blog/[slug].js` | Server-rendered article pages with per-post SEO metadata and canonical URLs |
+| `api/sitemap.js` | Dynamic sitemap for published, indexable blog posts |
+| `lib/blog-utils.js` | Shared article rendering helpers |
+| `vercel.json` | Vercel routes for `/blog/<slug>` and `/sitemap.xml` |
 | `favicon.svg` | Browser tab icon |
-| `sitemap.xml` | Search engines ke liye page list |
 | `og-image.jpg` | Social sharing preview image |
 | `manpreet-hero.jpg`, `manpreet-about.jpg` | Portfolio portraits |
 | `config.js` | Supabase URL aur anon key (already filled) |
@@ -31,9 +34,19 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 
 Portfolio contact form se bheje gaye messages admin ke **Messages** tab me dikhte hain. Admin panel khula ho to inbox 15 seconds ke andar refresh hota hai; tab kholne ya refresh button dabane par bhi latest messages load hote hain.
 
-### Blog setup
+### Blog Agent setup aur use
 
-Supabase **SQL Editor -> New query** me [`blog.sql`](blog.sql) ka poora content paste karke **Run** karo. Portfolio ke liye 7 ready posts add karne ke liye [`seed-blog-posts.sql`](seed-blog-posts.sql) bhi SQL Editor me run karo. Posts live karne ke baad admin panel ke **Blog** tab se unhe edit, unpublish, ya delete kar sakte ho; sirf published posts alag `blog.html` page par dikhengi.
+1. Supabase **SQL Editor -> New query** me [`blog.sql`](blog.sql) ka latest poora content dobara paste karke **Run** karo. Ye existing posts ko preserve karte hue naye SEO/agent fields add aur purane posts ke slugs backfill karta hai. `seed-blog-posts.sql` dobara chalana zaroori nahi.
+2. Vercel project ke **Settings -> Environment Variables** me `SUPABASE_URL` aur `SUPABASE_ANON_KEY` add karo. Values wahi hon jo `config.js` mein hain; sirf public/anon key, `service_role` kabhi nahi. Production, Preview aur Development environments select karke redeploy karo.
+3. Admin panel ke **Blog** tab mein focus keyword, apne 3–5 sachche experience notes, target reader, language aur category bharo.
+4. **Generate Outline** dabao. Prompt copy hoga; **Open Gemini** dabakar prompt paste karo. JSON outline response admin mein paste karke **Import AI response** karo, outline review karke approve karo.
+5. **Write Full Blog** ka prompt Gemini mein paste karo. Response ko import karke title options me se chuno aur sab SEO/content fields edit/review karo. **Fill SEO Fields**, har field ke **Regenerate**, aur **Check My Blog** bhi use kar sakte ho.
+6. Har fact ko verify karke uske checkbox tick karo. Cover upload (JPG/PNG/WEBP) auto-compress hota hai; ya direct `https://` image link paste karo. Har image ka alt text aur image permission confirm karo.
+7. SEO checklist complete, internal links click-check, full article review aur **Facts Checked** tick ke baad hi **Published** ya **Scheduled** save allowed hai. AI response hamesha Draft rehta hai.
+
+AI prompt Gemini chat mein manually paste hota hai; API key website mein store nahi hoti. AI ke facts phir bhi verify karna aapki responsibility hai.
+
+Published posts `blog.html` par list hoti hain; har post ka apna `/blog/<slug>` page, canonical/meta/social tags aur article schema hota hai. `/sitemap.xml` published indexable articles se Vercel Function ke zariye banta hai. `Hide from Google` select post ko noindex karta hai aur sitemap se hata deta hai.
 
 ### Contact form 401/RLS error aa raha hai?
 
@@ -60,13 +73,16 @@ Ports tab me 8000 par "Open in Browser" dabao. Portfolio khulega. Address ke aak
 ## Online daalna (Vercel)
 
 1. Is folder ki saari files (jpg covers ke saath) GitHub repo me daalo.
-2. Vercel me **Add New Project** se repo import karo. Koi build setting nahi chahiye.
-3. Online link par `/admin.html` kholo aur login karo.
+2. Vercel me **Add New Project** se repo import karo. Build command ki zaroorat nahi; API routes Vercel Functions ke roop me deploy hote hain.
+3. Blog setup ke environment variables set karke redeploy karo.
+4. Online link par `/admin.html` kholo aur login karo.
+
+Local `python3 -m http.server` se static pages test hote hain. Server-rendered `/blog/<slug>` aur dynamic sitemap ko local test karne ke liye Vercel CLI ke `vercel dev` ki zaroorat hai.
 
 ## Dhyan rakhna
 
 - **service_role key** kabhi website, GitHub ya kisi ko mat dena.
-- Live SEO domain: `https://manpreet-portfolio-six.vercel.app/` is `index.html`, `robots.txt`, aur `sitemap.xml` me configured hai.
+- Live SEO domain: `https://manpreet-portfolio-six.vercel.app/` is `index.html`, `robots.txt`, aur Vercel blog renderer me configured hai.
 - Profile photo setting sirf isi browser me save hoti hai; doosre browser/device par ise phir se set karna hoga.
 - Security rules `supabase.sql` me hain. Unhe mat hatana, warna data khula ho jaayega.
 - Agar Supabase ya config.js sahi nahi hai, to portfolio apna purana content hi dikhata hai, kuch toot'ta nahi.

@@ -546,12 +546,13 @@ document.querySelectorAll('.panel').forEach(function(s){spy.observe(s)});
     wrap.textContent='';
     posts.slice(0,3).forEach(function(post){
       var card=document.createElement('a');
-      card.className='blog-preview-card';card.href='blog.html';
+      card.className='blog-preview-card';card.href='/blog/'+encodeURIComponent(post.slug||'');
       var cover=safeUrl(post.cover_url);
-      if(cover){var image=document.createElement('img');image.className='blog-preview-cover';image.src=cover;image.alt='';image.loading='lazy';image.decoding='async';card.appendChild(image)}
+      if(cover){var image=document.createElement('img');image.className='blog-preview-cover';image.src=cover;image.alt=post.cover_alt||'';image.loading='lazy';image.decoding='async';card.appendChild(image)}
       var copy=mk('div','blog-preview-copy');
-      var dateText=post.created_at?new Date(post.created_at).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'';
-      copy.appendChild(mk('span','blog-preview-meta',dateText));
+      var dateValue=post.published_at||post.created_at;
+      var dateText=dateValue?new Date(dateValue).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'';
+      copy.appendChild(mk('span','blog-preview-meta',(post.category||'BLOG')+(dateText?' / '+dateText:'')));
       copy.appendChild(mk('h3','',post.title||'Untitled post'));
       copy.appendChild(mk('p','',post.excerpt||((post.content||'').slice(0,110)+(post.content&&post.content.length>110?'...':''))));
       copy.appendChild(mk('span','view','Read article'));
@@ -577,7 +578,7 @@ document.querySelectorAll('.panel').forEach(function(s){spy.observe(s)});
       window.__sb.from('projects').select('*').order('sort_order').order('created_at'),
       window.__sb.from('tools').select('*').order('sort_order').order('created_at'),
       window.__sb.from('site_content').select('section,field_key,field_value'),
-      window.__sb.from('blog_posts').select('title,excerpt,content,cover_url,created_at').eq('is_published',true).order('created_at',{ascending:false}).limit(3)
+      window.__sb.from('blog_posts').select('title,slug,excerpt,content,cover_url,cover_alt,category,created_at,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(3)
     ]).then(function(r){
       if(started)return;
       if(!r[0].error&&r[0].data&&r[0].data.length)renderProjects(r[0].data);
