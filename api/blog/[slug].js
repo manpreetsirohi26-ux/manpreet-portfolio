@@ -3,6 +3,12 @@
 const { getPublishedPosts, renderArticle } = require('../../lib/blog-utils');
 
 module.exports = async function blogArticle(req, res) {
+  if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
+    res.statusCode = 405;
+    res.setHeader('Allow', 'GET, HEAD');
+    res.end('Method not allowed.');
+    return;
+  }
   const slug = String(req.query && req.query.slug || '').toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     res.statusCode = 404;

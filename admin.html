@@ -965,6 +965,11 @@ function updateBlogPreview(){
   $('#bWordCount').textContent=blogWordCount($('#bContent').value)+' words (target 800–1500)';
   $('#bReadTime').textContent=Math.max(1,Math.ceil(blogWordCount($('#bContent').value)/200))+' min read';
   $('#bCanonical').textContent='Canonical: '+(slug?BLOG_BASE+'/blog/'+slug:'—');
+  var publishedAt=bEditing&&(bEditing.published_at||bEditing.created_at);
+  var updatedAt=bEditing&&bEditing.updated_at;
+  $('#bAutoDetails').value=(publishedAt?'Published '+new Date(publishedAt).toLocaleDateString('en-IN')+' · ':'')+
+    (updatedAt?'Updated '+new Date(updatedAt).toLocaleDateString('en-IN')+' · ':'')+
+    Math.max(1,Math.ceil(blogWordCount($('#bContent').value)/200))+' min read';
   $('#bSave').textContent=$('#bStatus').value==='published'?'Publish post':$('#bStatus').value==='scheduled'?'Schedule post':'Save Draft';
   $('#bScheduledAt').disabled=$('#bStatus').value!=='scheduled';
   if(file){
@@ -1064,17 +1069,17 @@ function buildBlogPrompt(kind,field){
 function compressBlogImage(file){
   if(!file||['image/jpeg','image/png','image/webp'].indexOf(file.type)<0)return Promise.reject(new Error('Cover ke liye JPG, PNG ya WEBP select karo.'));
   return createImageBitmap(file).then(function(bitmap){
-    var scale=Math.min(1,1600/bitmap.width,1600/bitmap.height),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    var scale=Math.min(1,1200/bitmap.width,630/bitmap.height),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
     function encode(quality,attempt){
       return new Promise(function(resolve,reject){
         canvas.toBlob(function(blob){
           if(!blob){reject(new Error('Image compress nahi ho payi.'));return}
-          if(blob.size<=300*1024){resolve(new File([blob],'blog-cover.webp',{type:blob.type}));return}
+          if(blob.size<=300*1024){var extension=blob.type==='image/webp'?'webp':blob.type==='image/jpeg'?'jpg':'png';resolve(new File([blob],'blog-cover.'+extension,{type:blob.type}));return}
           if(attempt>=6){reject(new Error('Image 300 KB se kam nahi ho payi. Chhoti image try karo.'));return}
           canvas.width=Math.round(canvas.width*.82);canvas.height=Math.round(canvas.height*.82);
-          var img=new Image();img.onload=function(){ctx.drawImage(img,0,0,canvas.width,canvas.height);encode(Math.max(.45,quality-.07),attempt+1).then(resolve,reject)};
-          img.onerror=function(){reject(new Error('Compressed image dobara process nahi ho payi.'))};img.src=URL.createObjectURL(blob);
+          var img=new Image(),url=URL.createObjectURL(blob);img.onload=function(){URL.revokeObjectURL(url);ctx.drawImage(img,0,0,canvas.width,canvas.height);encode(Math.max(.45,quality-.07),attempt+1).then(resolve,reject)};
+          img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('Compressed image dobara process nahi ho payi.'))};img.src=url;
         },'image/webp',quality);
       });
     }
@@ -1088,10 +1093,12 @@ function checkBlog(){
   var metaTitlePosition=$('#bMetaTitle').value.toLowerCase().indexOf(keyword);
   var tags=$('#bTags').value.split(',').map(function(x){return x.trim()}).filter(Boolean),faqs=parseBlogFaqs($('#bFaqs').value),links=selectedBlogLinks();
   var existing=blogPosts.some(function(post){return post.slug===slug&&(!bEditing||post.id!==bEditing.id)});
+  var repeatedKeyword=blogPosts.some(function(post){return post.focus_keyword&&post.focus_keyword.toLowerCase()===keyword&&(!bEditing||post.id!==bEditing.id)});
   var notes=c.experience_notes,hasExperience=notes.length>=3&&notes.length<=5&&notes.filter(function(note){return note.length>0&&content.toLowerCase().indexOf(note.toLowerCase())>=0}).length>=2;
   var cover=($('#bCoverUrl').value.trim()||bCoverUrl||'').trim(),coverAlt=$('#bCoverAlt').value.trim(),altWords=blogWordCount(coverAlt);
   var results=[
     ['Focus keyword title/slug/intro/H2/meta mein hai',!!keyword&&$('#bTitle').value.toLowerCase().includes(keyword)&&slug.toLowerCase().includes(blogSlug(keyword))&&content.slice(0,300).toLowerCase().includes(keyword)&&h2.some(function(h){return h.toLowerCase().includes(keyword)})&&meta.toLowerCase().includes(keyword)&&metaTitlePosition>=0&&metaTitlePosition<=2],
+    ['Focus keyword 2–5 words ka aur unique hai',blogWordCount(keyword)>=2&&blogWordCount(keyword)<=5&&!repeatedKeyword],
     ['Title 40–65 characters aur honest hai',$('#bTitle').value.trim().length>=40&&$('#bTitle').value.trim().length<=65],
     ['Meta title 60 characters ya kam hai',!!$('#bMetaTitle').value.trim()&&$('#bMetaTitle').value.length<=60],
     ['Meta description 140–160 characters hai',meta.length>=140&&meta.length<=160],
@@ -1122,7 +1129,7 @@ function checkBlog(){
 $('#bCancel').addEventListener('click',resetBForm);
 $('#bRefresh').addEventListener('click',loadBlogPosts);
 $('#bGenerateOutline').addEventListener('click',function(){
-  var c=blogContext();if(!c.focus_keyword||c.experience_notes.length<3||!c.target_reader){toast('Focus keyword, 3–5 experience notes aur target reader pehle bharo.','err');return}
+  var c=blogContext();if(!c.focus_keyword||c.experience_notes.length<3||c.experience_notes.length>5||!c.target_reader){toast('Focus keyword, 3–5 experience notes aur target reader pehle bharo.','err');return}
   setBlogPrompt(buildBlogPrompt('outline'));
 });
 $('#bWriteBlog').addEventListener('click',function(){
@@ -1154,9 +1161,10 @@ document.querySelectorAll('[data-ai-field]').forEach(function(button){
 });
 $('#bTitle').addEventListener('input',function(){if(!$('#bSlug').dataset.edited)$('#bSlug').value=blogSlug(this.value);updateBlogPreview();checkBlog()});
 $('#bSlug').addEventListener('input',function(){this.dataset.edited='true';updateBlogPreview();checkBlog()});
-['bKeyword','bExperience','bReader','bLanguage','bCategory','bMetaTitle','bMetaDescription','bExcerpt','bTags','bCoverAlt','bContent','bFaqs','bStatus','bScheduledAt','bFactsChecked','bContentReviewed','bImageRights','bNoIndex'].forEach(function(id){
+['bKeyword','bExperience','bReader','bLanguage','bCategory','bMetaTitle','bMetaDescription','bExcerpt','bTags','bCoverAlt','bContent','bFaqs','bStatus','bScheduledAt','bFactsChecked','bContentReviewed','bImageRights','bLinksChecked','bNoIndex'].forEach(function(id){
   var element=$('#'+id);element.addEventListener('input',function(){updateBlogPreview();checkBlog()});element.addEventListener('change',function(){updateBlogPreview();checkBlog()});
 });
+$('#bOutline').addEventListener('input',function(){$('#bOutlineApproved').checked=false;checkBlog()});
 $('#bContent').addEventListener('input',function(){
   $('#bContentReviewed').checked=false;$('#bFactsChecked').checked=false;
   bFacts=bFacts.map(function(f){return {text:f.text,checked:false}});drawBlogFacts();checkBlog();
@@ -1214,63 +1222,6 @@ $('#bForm').addEventListener('submit',function(e){
     toast(status==='published'?'Blog published.':status==='scheduled'?'Blog scheduled.':'Draft saved.','ok');resetBForm();loadBlogPosts();
   }).catch(function(err){bSaving=false;checkBlog();toast('Could not save blog post: '+err.message,'err')});
 });
-function loadBlogPosts(){
-  sb.from('blog_posts').select('*').order('created_at',{ascending:false}).then(function(r){
-    var box=$('#bList');box.textContent='';
-    if(r.error){box.appendChild(mk('p','empty','Could not load blog posts: '+r.error.message));return}
-    blogPosts=r.data||[];
-    if(!blogPosts.length)box.appendChild(mk('p','empty','No blog posts yet. Write your first one above.'));
-    blogPosts.forEach(function(post){
-      var item=mk('div','item blog-item'),cover=safeUrl(post.cover_url);
-      if(cover){var image=document.createElement('img');image.src=cover;image.alt='';item.appendChild(image)}
-      else item.appendChild(mk('div','ph','No cover'));
-      var mid=mk('div');mid.appendChild(mk('b','',post.title));
-      mid.appendChild(mk('p','',post.excerpt||post.content.slice(0,160)));
-      mid.appendChild(mk('p','',post.is_published?'Published':'Draft'));
-      item.appendChild(mid);
-      var acts=mk('div','acts');
-      acts.appendChild(btn('Edit','',function(){editBlogPost(post)}));
-      acts.appendChild(btn('Delete','danger',function(){removeRow('blog_posts',post,post.title,loadBlogPosts)}));
-      item.appendChild(acts);box.appendChild(item);
-    });
-  }).catch(function(err){
-    var box=$('#bList');box.textContent='';
-    box.appendChild(mk('p','empty','Could not load blog posts: '+(err&&err.message||'Please try again.')));
-  });
-}
-function resetBForm(){
-  bEditing=null;bCoverUrl=null;$('#bForm').reset();$('#bFormTitle').textContent='Write a blog post';
-  $('#bCancel').hidden=true;$('#bPreview').hidden=true;
-}
-function editBlogPost(post){
-  bEditing=post;bCoverUrl=post.cover_url||null;
-  $('#bTitle').value=post.title||'';$('#bExcerpt').value=post.excerpt||'';
-  $('#bContent').value=post.content||'';$('#bPublished').checked=!!post.is_published;
-  $('#bFormTitle').textContent='Edit blog post';$('#bCancel').hidden=false;
-  var cover=safeUrl(post.cover_url);
-  if(cover){$('#bPreview').src=cover;$('#bPreview').hidden=false}else $('#bPreview').hidden=true;
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-$('#bCancel').addEventListener('click',resetBForm);
-$('#bRefresh').addEventListener('click',loadBlogPosts);
-$('#bForm').addEventListener('submit',function(e){
-  e.preventDefault();
-  var title=$('#bTitle').value.trim(),excerpt=$('#bExcerpt').value.trim(),content=$('#bContent').value.trim();
-  if(!title||!content){toast('Please enter a title and post content.','err');return}
-  var file=$('#bCover').files[0];
-  $('#bSave').disabled=true;
-  var upload=file?uploadImage(file,'blog'):Promise.resolve(bCoverUrl);
-  upload.then(function(cover){
-    var row={title:title,excerpt:excerpt,content:content,cover_url:cover||null,is_published:$('#bPublished').checked};
-    if(bEditing)return sb.from('blog_posts').update(row).eq('id',bEditing.id).select();
-    return sb.from('blog_posts').insert(row).select();
-  }).then(function(r){
-    $('#bSave').disabled=false;
-    if(r.error||!r.data||!r.data.length){toast('Could not save blog post: '+(r.error&&r.error.message||'Please check admin access.'),'err');return}
-    toast('Blog post saved.','ok');resetBForm();loadBlogPosts();
-  }).catch(function(err){$('#bSave').disabled=false;toast('Could not save blog post: '+err.message,'err')});
-});
-
 /* ---------- tools ---------- */
 var tools=[],tEditing=null;
 function toolIconSrc(t){

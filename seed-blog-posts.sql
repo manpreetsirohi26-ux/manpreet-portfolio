@@ -81,8 +81,19 @@ The two areas can also complement each other. Technical learning helps me unders
 Progress does not have to mean mastering everything immediately. Consistent practice, curiosity, and taking time to review what I have learned are valuable parts of building a path across both fields.$post$
     )
 )
-insert into public.blog_posts (title, excerpt, content, is_published)
-select seed.title, seed.excerpt, seed.content, true
+insert into public.blog_posts (title, excerpt, content, is_published, slug, status, published_at)
+select seed.title,
+       seed.excerpt,
+       seed.content,
+       true,
+       array_to_string((
+         regexp_split_to_array(
+           trim(both '-' from regexp_replace(lower(seed.title), '[^a-z0-9]+', '-', 'g')),
+           '-'
+         )
+       )[1:6], '-'),
+       'published',
+       now()
 from seed
 where not exists (
   select 1

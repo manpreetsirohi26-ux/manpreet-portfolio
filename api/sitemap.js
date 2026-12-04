@@ -3,6 +3,12 @@
 const { SITE_URL, getPublishedPosts, escapeHtml } = require('../lib/blog-utils');
 
 module.exports = async function sitemap(req, res) {
+  if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
+    res.statusCode = 405;
+    res.setHeader('Allow', 'GET, HEAD');
+    res.end('Method not allowed.');
+    return;
+  }
   try {
     const posts = await getPublishedPosts(
       'select=slug,published_at,updated_at,hide_from_google&is_published=eq.true&order=published_at.desc'
