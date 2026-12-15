@@ -2,5 +2,8 @@
   "rewrites": [
     { "source": "/blog/:slug", "destination": "/api/blog/:slug" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+  ],
+  "crons": [
+    { "path": "/api/cron/blog-agent", "schedule": "0 9 * * 1" }
   ]
 }
