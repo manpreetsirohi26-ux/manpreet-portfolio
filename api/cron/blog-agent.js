@@ -211,6 +211,31 @@ async function loadExisting() {
   };
 }
 
+async function callGemini(apiKey, prompt, maxOutputTokens) {
+  const response = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.25,
+        maxOutputTokens: maxOutputTokens || 32768,
+        responseMimeType: 'application/json'
+      }
+    })
+  });
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error('Gemini request failed (' + response.status + '): ' + body.slice(0, 500));
+  }
+  const result = await response.json();
+  const text = result.candidates && result.candidates[0] && result.candidates[0].content &&
+    result.candidates[0].content.parts && result.candidates[0].content.parts[0] &&
+    result.candidates[0].content.parts[0].text;
+  if (!text) throw new Error('Gemini returned no text.');
+  return parseJson(text);
+}
+
 function pickTopic(existing) {
   const available = TOPICS.filter(function (topic) {
     return !existing.keywords.has(topic);
@@ -241,34 +266,29 @@ async function generateDraft(topic, existing, experienceNotes) {
     'Use the experience notes in at least two places in the article.';
   let lastError;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
+    let draft;
     try {
-      const response = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.25,
-            maxOutputTokens: 32768,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
-      if (!response.ok) {
-        const body = await response.text();
-        throw new Error('Gemini request failed (' + response.status + '): ' + body.slice(0, 500));
-      }
-      const result = await response.json();
-      const text = result.candidates && result.candidates[0] && result.candidates[0].content &&
-        result.candidates[0].content.parts && result.candidates[0].content.parts[0] &&
-        result.candidates[0].content.parts[0].text;
-      if (!text) throw new Error('Gemini returned no text.');
-      const draft = parseJson(text);
+      draft = await callGemini(apiKey, prompt, 32768);
       draft.experience_notes = experienceNotes;
       draft.slug = uniqueSlug(draft.slug, existing.slugs);
       return validateDraft(draft, topic, existing);
     } catch (error) {
       lastError = error;
+      if (/article word count/.test(error.message) && draft && draft.content) {
+        try {
+          const expanded = await callGemini(apiKey,
+            'Expand this existing article to at least 900 words and no more than 1500 words. ' +
+            'Preserve every heading, factual claim, experience note and the focus keyword. ' +
+            'Do not invent facts, numbers, quotes, dates or experiences. Keep Markdown with ## H2/### H3 headings and no H1. ' +
+            'Return valid JSON only with key "content". Existing article: ' + draft.content,
+            32768
+          );
+          draft.content = expanded.content;
+          return validateDraft(draft, topic, existing);
+        } catch (expansionError) {
+          lastError = expansionError;
+        }
+      }
       if (attempt < 3) await new Promise(function (resolve) { setTimeout(resolve, attempt * 2000); });
     }
   }
