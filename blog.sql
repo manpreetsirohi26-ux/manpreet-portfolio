@@ -92,8 +92,10 @@ create policy "blog posts admin delete"
   on public.blog_posts for delete to authenticated
   using (public.is_admin());
 
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 grant select on public.blog_posts to anon, authenticated;
 grant insert, update, delete on public.blog_posts to authenticated;
+grant select, insert, update, delete on public.blog_posts to service_role;
+grant usage, select on sequence public.blog_posts_id_seq to service_role;
 
 notify pgrst, 'reload schema';
