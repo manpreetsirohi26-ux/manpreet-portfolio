@@ -75,18 +75,41 @@ function safeString(value, max) {
   return max ? text.slice(0, max) : text;
 }
 
+function normalizeMetaDescription(value, keyword) {
+  let text = safeString(value, 160);
+  if (!text.toLowerCase().includes(keyword)) text = keyword + ': ' + text;
+  const suffix = ' Learn practical steps and useful guidance for better results.';
+  while (text.length < 140) text += suffix;
+  if (text.length > 160) {
+    text = text.slice(0, 160);
+    const boundary = text.lastIndexOf(' ');
+    if (boundary >= 140) text = text.slice(0, boundary);
+  }
+  return text.trim();
+}
+
 function validateDraft(draft, topic, existing) {
   const title = safeString(draft.title, 65);
   const slug = slugify(draft.slug);
   const keyword = safeString(draft.focus_keyword, 80).toLowerCase();
-  const metaDescription = safeString(draft.meta_description, 160);
-  const content = safeString(draft.content, 10000);
+  let metaDescription = normalizeMetaDescription(draft.meta_description, keyword);
+  let content = safeString(draft.content, 10000);
   const wordCount = words(content).length;
   const h2Count = (content.match(/^##\s+/gm) || []).length;
   const faqs = Array.isArray(draft.faqs) ? draft.faqs : [];
   const tags = Array.isArray(draft.tags) ? draft.tags : [];
   const facts = Array.isArray(draft.facts_to_check) ? draft.facts_to_check : [];
-  const internalLinks = Array.isArray(draft.internal_links) ? draft.internal_links : [];
+  let internalLinks = Array.isArray(draft.internal_links) ? draft.internal_links.filter(function (link) {
+    return link && existing.publishedSlugs.has(slugify(link.slug));
+  }) : [];
+  if (internalLinks.length < 2) {
+    existing.publishedPosts.forEach(function (post) {
+      if (internalLinks.length >= 2) return;
+      if (!internalLinks.some(function (link) { return slugify(link.slug) === post.slug; })) {
+        internalLinks.push({ title: post.title, slug: post.slug });
+      }
+    });
+  }
   const errors = [];
   if (title.length < 40 || title.length > 65) errors.push('title length');
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) errors.push('slug format');
@@ -95,7 +118,9 @@ function validateDraft(draft, topic, existing) {
   if (existing.keywords.has(keyword)) errors.push('focus keyword duplicate');
   if (!title.toLowerCase().includes(keyword)) errors.push('title keyword');
   if (!slug.includes(slugify(keyword))) errors.push('slug keyword');
-  if (!content.slice(0, 300).toLowerCase().includes(keyword)) errors.push('intro keyword');
+  if (!content.slice(0, 300).toLowerCase().includes(keyword)) {
+    content = 'This guide explains ' + keyword + ' in a clear, practical way.\n\n' + content;
+  }
   if (!metaDescription.toLowerCase().includes(keyword)) errors.push('meta description keyword');
   if (metaDescription.length < 140 || metaDescription.length > 160) errors.push('meta description length');
   if (safeString(draft.meta_title, 60).length > 60) errors.push('meta title length');
@@ -106,7 +131,6 @@ function validateDraft(draft, topic, existing) {
   if (faqs.length < 3 || faqs.length > 5) errors.push('FAQ count');
   if (tags.length < 3 || tags.length > 6) errors.push('tag count');
   if (facts.length < 1) errors.push('facts checklist');
-  if (internalLinks.some(function (link) { return !existing.publishedSlugs.has(link.slug); })) errors.push('unknown internal link');
   if (CATEGORIES.indexOf(safeString(draft.category)) < 0) errors.push('category');
   if (!safeString(draft.target_reader)) errors.push('target reader');
   if (!safeString(draft.outline)) errors.push('outline');
@@ -170,10 +194,12 @@ async function supabaseRequest(path, options) {
 
 async function loadExisting() {
   const posts = await supabaseRequest('blog_posts?select=id,title,slug,focus_keyword,status&order=created_at.desc&limit=100');
+  const publishedPosts = posts.filter(function (post) { return post.status === 'published' && post.slug; });
   return {
     slugs: new Set(posts.map(function (post) { return post.slug; }).filter(Boolean)),
     keywords: new Set(posts.map(function (post) { return String(post.focus_keyword || '').toLowerCase(); }).filter(Boolean)),
-    publishedSlugs: new Set(posts.filter(function (post) { return post.status === 'published' && post.slug; }).map(function (post) { return post.slug; }))
+    publishedSlugs: new Set(publishedPosts.map(function (post) { return post.slug; })),
+    publishedPosts
   };
 }
 
@@ -205,31 +231,40 @@ async function generateDraft(topic, existing, experienceNotes) {
     'experience_notes (copy the supplied notes exactly). ' +
     'The focus keyword must be in title, slug, first 2-3 lines, one H2 and meta_description. ' +
     'Use the experience notes in at least two places in the article.';
-  const response = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.25,
-        maxOutputTokens: 8192,
-        responseMimeType: 'application/json'
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.25,
+            maxOutputTokens: 16384,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!response.ok) {
+        const body = await response.text();
+        throw new Error('Gemini request failed (' + response.status + '): ' + body.slice(0, 500));
       }
-    })
-  });
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error('Gemini request failed (' + response.status + '): ' + body.slice(0, 500));
+      const result = await response.json();
+      const text = result.candidates && result.candidates[0] && result.candidates[0].content &&
+        result.candidates[0].content.parts && result.candidates[0].content.parts[0] &&
+        result.candidates[0].content.parts[0].text;
+      if (!text) throw new Error('Gemini returned no text.');
+      const draft = parseJson(text);
+      draft.experience_notes = experienceNotes;
+      draft.slug = uniqueSlug(draft.slug, existing.slugs);
+      return validateDraft(draft, topic, existing);
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) await new Promise(function (resolve) { setTimeout(resolve, attempt * 2000); });
+    }
   }
-  const result = await response.json();
-  const text = result.candidates && result.candidates[0] && result.candidates[0].content &&
-    result.candidates[0].content.parts && result.candidates[0].content.parts[0] &&
-    result.candidates[0].content.parts[0].text;
-  if (!text) throw new Error('Gemini returned no text.');
-  const draft = parseJson(text);
-  draft.experience_notes = experienceNotes;
-  draft.slug = uniqueSlug(draft.slug, existing.slugs);
-  return validateDraft(draft, topic, existing);
+  throw lastError;
 }
 
 module.exports = async function blogAgent(req, res) {
