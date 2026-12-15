@@ -75,6 +75,10 @@ function safeString(value, max) {
   return max ? text.slice(0, max) : text;
 }
 
+function titleCase(value) {
+  return String(value || '').replace(/\b[a-z]/g, function (letter) { return letter.toUpperCase(); });
+}
+
 function normalizeMetaDescription(value, keyword) {
   let text = safeString(value, 160);
   if (!text.toLowerCase().includes(keyword)) text = keyword + ': ' + text;
@@ -89,7 +93,7 @@ function normalizeMetaDescription(value, keyword) {
 }
 
 function validateDraft(draft, topic, existing) {
-  const title = safeString(draft.title, 65);
+  let title = safeString(draft.title, 65);
   const slug = slugify(draft.slug);
   const keyword = safeString(draft.focus_keyword, 80).toLowerCase();
   let metaDescription = normalizeMetaDescription(draft.meta_description, keyword);
@@ -111,6 +115,10 @@ function validateDraft(draft, topic, existing) {
     });
   }
   const errors = [];
+  if (keyword && !title.toLowerCase().includes(keyword)) {
+    title = titleCase(keyword) + ': ' + title;
+    title = title.slice(0, 65);
+  }
   if (title.length < 40 || title.length > 65) errors.push('title length');
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) errors.push('slug format');
   if (existing.slugs.has(slug)) errors.push('slug duplicate');
@@ -225,7 +233,7 @@ async function generateDraft(topic, existing, experienceNotes) {
     'Required keys: title (40-65 chars), title_options (3), focus_keyword (2-5 words), slug (3-6 lowercase hyphenated words), ' +
     'meta_title (<=60 chars, keyword near start, " | Manpreet Sirohi"), meta_description (140-160 chars, keyword once), ' +
     'excerpt (<=200 chars), category, tags (3-6 lowercase), target_reader, outline (5-8 H2 headings), ' +
-    'content (800-1500 words, Markdown with ## H2 and ### H3 only; no H1), ' +
+    'content (at least 900 words and no more than 1500 words, Markdown with ## H2 and ### H3 only; no H1), ' +
     'faqs (3-5 objects with question and answer), internal_links (only exact slugs from this list: ' +
     JSON.stringify(published) + '), facts_to_check (every factual claim/number, at least 1), ' +
     'experience_notes (copy the supplied notes exactly). ' +
@@ -241,7 +249,7 @@ async function generateDraft(topic, existing, experienceNotes) {
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.25,
-            maxOutputTokens: 16384,
+            maxOutputTokens: 32768,
             responseMimeType: 'application/json'
           }
         })
