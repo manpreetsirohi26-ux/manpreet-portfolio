@@ -11,7 +11,7 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 | `admin.html` | Admin page (login, projects, AI-assisted blog workflow, tools, page text, inbox, profile and settings) |
 | `api/blog/[slug].js` | Server-rendered article pages with per-post SEO metadata and canonical URLs |
 | `api/sitemap.js` | Dynamic sitemap for published, indexable blog posts |
-| `api/cron/blog-agent.js` | Weekly server-side Gemini blog agent; saves generated posts as Draft |
+| `api/cron/blog-agent.js` | Three-times-weekly server-side Gemini blog agent; saves generated posts as Draft |
 | `lib/blog-utils.js` | Shared article rendering helpers |
 | `vercel.json` | Vercel routes for `/blog/<slug>` and `/sitemap.xml` |
 | `favicon.svg` | Browser tab icon |
@@ -51,7 +51,7 @@ Published posts `blog.html` par list hoti hain; har post ka apna `/blog/<slug>` 
 
 ### Automatic Blog Agent
 
-`vercel.json` mein weekly cron Monday 09:00 UTC par `/api/cron/blog-agent` chalata hai. Agent Gemini se ek original draft banata hai, duplicate focus keyword/slug avoid karta hai, facts checklist banata hai, aur **sirf Draft** save karta hai. Auto publish nahi hota.
+`vercel.json` mein Monday, Wednesday aur Friday ko 09:00 UTC par `/api/cron/blog-agent` chalata hai. Har run ek original draft banata hai, duplicate focus keyword/slug avoid karta hai, facts checklist banata hai, aur **sirf Draft** save karta hai. Auto publish nahi hota.
 
 Vercel project ke **Settings -> Environment Variables** mein ye server-only variables add karo:
 
@@ -60,7 +60,7 @@ Vercel project ke **Settings -> Environment Variables** mein ye server-only vari
 - `CRON_SECRET`: ek long random secret; Vercel Cron request authenticate karta hai.
 - `BLOG_AGENT_EXPERIENCE_NOTES` (optional): 3–5 sachche experience notes ka JSON array. Missing ho to repository ke portfolio facts default hote hain.
 
-Vercel ke environment variables mein Production, Preview aur Development select karke redeploy karo. `SUPABASE_URL` aur `SUPABASE_ANON_KEY` pehle se required hain. Cron ka schedule `0 9 * * 1` hai (har Monday 09:00 UTC). Admin panel ke **Blog** tab mein generated Draft review, facts verify aur publish kar sakte ho.
+Vercel ke environment variables mein Production, Preview aur Development select karke redeploy karo. `SUPABASE_URL` aur `SUPABASE_ANON_KEY` pehle se required hain. Cron ka schedule `0 9 * * 1,3,5` hai (har Monday, Wednesday aur Friday ko 09:00 UTC). Admin panel ke **Blog** tab mein generated Draft review, facts verify aur publish kar sakte ho.
 
 ### Contact form 401/RLS error aa raha hai?
 
