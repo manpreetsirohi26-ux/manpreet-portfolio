@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07070d"/>
+      <stop offset="1" stop-color="#4d0b13"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c0121b"/>
+      <stop offset="1" stop-color="#ff5c6a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="80" width="1040" height="470" rx="28" fill="#fff" opacity=".055" stroke="#fff" stroke-opacity=".14"/>
+  <rect x="80" y="80" width="12" height="470" rx="6" fill="url(#accent)"/>
+  <g fill="none" stroke="#ff5c6a" stroke-width="16" opacity=".22">
+    <rect x="890" y="190" width="170" height="125" rx="14"/>
+    <path d="M930 380 H1020 M975 335 V425"/>
+  </g>
+  <text x="140" y="175" fill="#ff5c6a" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="4">BCA + DIGITAL MARKETING</text>
+  <text x="140" y="280" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">Balancing BCA Studies</text>
+  <text x="140" y="355" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">with Digital Marketing</text>
+  <text x="140" y="455" fill="#a9adc4" font-family="Arial, sans-serif" font-size="28">A flexible routine for technical and creative learning</text>
+</svg>

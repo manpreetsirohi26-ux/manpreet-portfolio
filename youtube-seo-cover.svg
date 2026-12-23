@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07070d"/>
+      <stop offset="1" stop-color="#4b0911"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c0121b"/>
+      <stop offset="1" stop-color="#ff5c6a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="80" width="1040" height="470" rx="28" fill="#fff" opacity=".055" stroke="#fff" stroke-opacity=".14"/>
+  <rect x="80" y="80" width="12" height="470" rx="6" fill="url(#accent)"/>
+  <circle cx="1010" cy="315" r="140" fill="none" stroke="#ff5c6a" stroke-width="18" opacity=".22"/>
+  <circle cx="1010" cy="315" r="55" fill="#ff5c6a" opacity=".18"/>
+  <text x="140" y="175" fill="#ff5c6a" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="4">YOUTUBE SEO</text>
+  <text x="140" y="280" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">YouTube SEO Starts</text>
+  <text x="140" y="355" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">Before You Upload</text>
+  <text x="140" y="455" fill="#a9adc4" font-family="Arial, sans-serif" font-size="28">Clear topics, honest titles and useful videos</text>
+</svg>
