@@ -92,10 +92,93 @@ create policy "blog posts admin delete"
   on public.blog_posts for delete to authenticated
   using (public.is_admin());
 
+create table if not exists public.blog_agent_settings (
+  id boolean primary key default true check (id),
+  auto_mode boolean not null default false,
+  topics jsonb not null default '[]'::jsonb,
+  target_reader text not null default '',
+  language text not null default 'English',
+  category text not null default 'Digital Marketing',
+  auto_publish boolean not null default false,
+  last_run_at timestamptz,
+  last_run_status text not null default '',
+  last_run_message text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.blog_agent_settings
+  add column if not exists auto_mode boolean not null default false,
+  add column if not exists topics jsonb not null default '[]'::jsonb,
+  add column if not exists target_reader text not null default '',
+  add column if not exists language text not null default 'English',
+  add column if not exists category text not null default 'Digital Marketing',
+  add column if not exists auto_publish boolean not null default false,
+  add column if not exists last_run_at timestamptz,
+  add column if not exists last_run_status text not null default '',
+  add column if not exists last_run_message text not null default '',
+  add column if not exists updated_at timestamptz not null default now();
+
+insert into public.blog_agent_settings (
+  id,
+  auto_mode,
+  topics,
+  target_reader,
+  language,
+  category,
+  auto_publish
+) values (
+  true,
+  false,
+  jsonb_build_array(
+    'digital marketing for beginners',
+    'social media content planning',
+    'SEO keyword research for small websites',
+    'YouTube SEO for new creators',
+    'AI tools for content creation',
+    'writing better AI prompts',
+    'building a portfolio website',
+    'portfolio projects for BCA students',
+    'Instagram content strategy',
+    'content calendar for small businesses',
+    'personal branding for freelancers',
+    'email marketing for beginners',
+    'website analytics for beginners',
+    'local SEO for small businesses',
+    'AI chatbots for small businesses',
+    'repurposing one idea into multiple posts',
+    'lead generation through content',
+    'Canva design workflow',
+    'website copywriting basics',
+    'learning digital marketing with AI'
+  ),
+  'Small business owners, creators and beginners who want practical digital marketing guidance.',
+  'English',
+  'Digital Marketing',
+  false
+) on conflict (id) do nothing;
+
+alter table public.blog_agent_settings enable row level security;
+
+drop policy if exists "blog agent settings admin read" on public.blog_agent_settings;
+drop policy if exists "blog agent settings admin insert" on public.blog_agent_settings;
+drop policy if exists "blog agent settings admin update" on public.blog_agent_settings;
+
+create policy "blog agent settings admin read"
+  on public.blog_agent_settings for select to authenticated
+  using (public.is_admin());
+create policy "blog agent settings admin insert"
+  on public.blog_agent_settings for insert to authenticated
+  with check (public.is_admin());
+create policy "blog agent settings admin update"
+  on public.blog_agent_settings for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.blog_posts to anon, authenticated;
 grant insert, update, delete on public.blog_posts to authenticated;
 grant select, insert, update, delete on public.blog_posts to service_role;
 grant usage, select on sequence public.blog_posts_id_seq to service_role;
+grant select, insert, update on public.blog_agent_settings to authenticated;
+grant select, insert, update, delete on public.blog_agent_settings to service_role;
 
 notify pgrst, 'reload schema';

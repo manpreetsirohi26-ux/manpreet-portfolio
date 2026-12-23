@@ -11,7 +11,8 @@ Ye folder aapka poora portfolio hai. Design wahi hai, bas ab projects, tools aur
 | `admin.html` | Admin page (login, projects, AI-assisted blog workflow, tools, page text, inbox, profile and settings) |
 | `api/blog/[slug].js` | Server-rendered article pages with per-post SEO metadata and canonical URLs |
 | `api/sitemap.js` | Dynamic sitemap for published, indexable blog posts |
-| `api/cron/blog-agent.js` | Three-times-weekly server-side Gemini blog agent; saves generated posts as Draft |
+| `api/cron/blog-agent.js` | Daily server-side Groq blog agent; saves Draft or publishes based on admin settings |
+| `api/admin/blog-auto.js` | Protected admin Run Now route; verifies the existing Supabase login |
 | `lib/blog-utils.js` | Shared article rendering helpers |
 | `vercel.json` | Vercel routes for `/blog/<slug>` and `/sitemap.xml` |
 | `favicon.svg` | Browser tab icon |
@@ -49,18 +50,34 @@ AI prompt Gemini chat mein manually paste hota hai; API key website mein store n
 
 Published posts `blog.html` par list hoti hain; har post ka apna `/blog/<slug>` page, canonical/meta/social tags aur article schema hota hai. `/sitemap.xml` published indexable articles se Vercel Function ke zariye banta hai. `Hide from Google` select post ko noindex karta hai aur sitemap se hata deta hai.
 
-### Automatic Blog Agent
+### Automatic Blog Agent (Groq)
 
-`vercel.json` mein Monday, Wednesday aur Friday ko 09:00 UTC par `/api/cron/blog-agent` chalata hai. Har run ek original draft banata hai, duplicate focus keyword/slug avoid karta hai, facts checklist banata hai, aur **sirf Draft** save karta hai. Auto publish nahi hota.
+Manual AI workflow wahi rehta hai: `Generate Outline`, `Write Full Blog`, Gemini prompt copy/import aur SEO checklist unchanged hain. Automatic mode ek separate server-side Groq agent hai.
+
+`vercel.json` mein daily cron `30 3 * * *` hai, jo **09:00 IST** (03:30 UTC) par `/api/cron/blog-agent` chalata hai. Admin panel ke **Automatic Blog Agent** card mein:
+
+- Auto Mode on/off
+- Topic list (har line par ek topic)
+- Target reader
+- Language
+- Category
+- Auto-publish on/off
+- Last run time/status/message
+- Protected **Run Now** button
+
+Auto-publish off ho to generated post **Draft** save hota hai. On ho to post published save hota hai aur live blog page par dikhta hai. Agent personal experiences, fake statistics, dates, prices ya unsupported claims invent nahi karta; factual claims facts checklist mein rakhta hai.
+
+Supabase mein [`blog.sql`](blog.sql) ka latest poora content **SQL Editor -> New query** me paste karke **Run** karo. Isse `blog_agent_settings` table, admin policies aur default topics add honge. Existing posts preserve rahenge.
 
 Vercel project ke **Settings -> Environment Variables** mein ye server-only variables add karo:
 
-- `GEMINI_API_KEY`: Google AI Studio se Gemini API key.
+- `GROQ_API_KEY`: Groq Console se API key.
+- `GROQ_MODEL`: Groq model ID, example `llama-3.3-70b-versatile`.
 - `SUPABASE_SERVICE_ROLE_KEY`: Supabase **Project Settings -> API Keys -> Secret key**. Yeh frontend/config.js mein kabhi nahi daalna.
 - `CRON_SECRET`: ek long random secret; Vercel Cron request authenticate karta hai.
-- `BLOG_AGENT_EXPERIENCE_NOTES` (optional): 3–5 sachche experience notes ka JSON array. Missing ho to repository ke portfolio facts default hote hain.
+- `SUPABASE_URL`: Supabase project URL.
 
-Vercel ke environment variables mein Production, Preview aur Development select karke redeploy karo. `SUPABASE_URL` aur `SUPABASE_ANON_KEY` pehle se required hain. Cron ka schedule `0 9 * * 1,3,5` hai (har Monday, Wednesday aur Friday ko 09:00 UTC). Admin panel ke **Blog** tab mein generated Draft review, facts verify aur publish kar sakte ho.
+`SUPABASE_ANON_KEY` frontend/config.js ke liye required hai. Production, Preview aur Development environments select karke redeploy karo. Cron route `CRON_SECRET` se protected hai; Run Now existing Supabase admin login se protected hai.
 
 ### Contact form 401/RLS error aa raha hai?
 

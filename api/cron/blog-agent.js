@@ -1,20 +1,7 @@
 'use strict';
 
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
-const DEFAULT_EXPERIENCE = [
-  'I am studying BCA at Maharshi Dayanand University.',
-  'I am learning Digital Marketing with AI at Zed-King.',
-  'I build portfolio projects and create digital marketing content.'
-];
-const CATEGORIES = [
-  'Digital Marketing',
-  'Web Development',
-  'AI',
-  'Video Editing',
-  'Content Creation',
-  'Personal Learning'
-];
-const TOPICS = [
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_TOPICS = [
   'digital marketing for beginners',
   'social media content planning',
   'SEO keyword research for small websites',
@@ -36,6 +23,22 @@ const TOPICS = [
   'website copywriting basics',
   'learning digital marketing with AI'
 ];
+const CATEGORIES = [
+  'Digital Marketing',
+  'Web Development',
+  'AI',
+  'Video Editing',
+  'Content Creation',
+  'Personal Learning'
+];
+const DEFAULT_SETTINGS = {
+  auto_mode: false,
+  topics: DEFAULT_TOPICS,
+  target_reader: 'Small business owners, creators and beginners who want practical digital marketing guidance.',
+  language: 'English',
+  category: 'Digital Marketing',
+  auto_publish: false
+};
 
 function env(name) {
   const value = process.env[name];
@@ -45,7 +48,7 @@ function env(name) {
 
 function slugify(value) {
   return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g,'');
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 function words(value) {
@@ -57,13 +60,13 @@ function parseJson(text) {
   try {
     return JSON.parse(cleaned);
   } catch (error) {
-    throw new Error('Gemini returned invalid JSON.');
+    throw new Error('Groq returned invalid JSON.');
   }
 }
 
 function uniqueSlug(base, existing) {
   const clean = slugify(base);
-  if (!clean) throw new Error('Gemini returned an empty slug.');
+  if (!clean) throw new Error('Groq returned an empty slug.');
   if (!existing.has(clean)) return clean;
   let number = 2;
   while (existing.has(clean + '-' + number)) number += 1;
@@ -79,6 +82,12 @@ function titleCase(value) {
   return String(value || '').replace(/\b[a-z]/g, function (letter) { return letter.toUpperCase(); });
 }
 
+function factText(value) {
+  if (typeof value === 'string') return value.trim();
+  if (!value || typeof value !== 'object') return '';
+  return safeString(value.text || value.claim || value.fact, 500);
+}
+
 function normalizeMetaDescription(value, keyword) {
   let text = safeString(value, 160);
   if (!text.toLowerCase().includes(keyword)) text = keyword + ': ' + text;
@@ -92,17 +101,20 @@ function normalizeMetaDescription(value, keyword) {
   return text.trim();
 }
 
-function validateDraft(draft, topic, existing) {
+function validateDraft(draft, topic, existing, settings) {
   let title = safeString(draft.title, 65);
   const slug = slugify(draft.slug);
   const keyword = safeString(draft.focus_keyword, 80).toLowerCase();
-  let metaDescription = normalizeMetaDescription(draft.meta_description, keyword);
+  const metaDescription = normalizeMetaDescription(draft.meta_description, keyword);
   let content = safeString(draft.content, 10000);
   const wordCount = words(content).length;
   const h2Count = (content.match(/^##\s+/gm) || []).length;
   const faqs = Array.isArray(draft.faqs) ? draft.faqs : [];
   const tags = Array.isArray(draft.tags) ? draft.tags : [];
   const facts = Array.isArray(draft.facts_to_check) ? draft.facts_to_check : [];
+  const category = safeString(settings.category);
+  const targetReader = safeString(settings.target_reader);
+  const language = safeString(settings.language) || 'English';
   let internalLinks = Array.isArray(draft.internal_links) ? draft.internal_links.filter(function (link) {
     return link && existing.publishedSlugs.has(slugify(link.slug));
   }) : [];
@@ -131,7 +143,7 @@ function validateDraft(draft, topic, existing) {
   }
   if (!metaDescription.toLowerCase().includes(keyword)) errors.push('meta description keyword');
   if (metaDescription.length < 140 || metaDescription.length > 160) errors.push('meta description length');
-  if (safeString(draft.meta_title, 60).length > 60) errors.push('meta title length');
+  if (!safeString(draft.meta_title, 60) || safeString(draft.meta_title, 60).length > 60) errors.push('meta title length');
   if (safeString(draft.excerpt, 200).length > 200) errors.push('excerpt length');
   if (wordCount < 800 || wordCount > 1500) errors.push('article word count');
   if (h2Count < 5 || h2Count > 8) errors.push('H2 count');
@@ -139,21 +151,22 @@ function validateDraft(draft, topic, existing) {
   if (faqs.length < 3 || faqs.length > 5) errors.push('FAQ count');
   if (tags.length < 3 || tags.length > 6) errors.push('tag count');
   if (facts.length < 1) errors.push('facts checklist');
-  if (CATEGORIES.indexOf(safeString(draft.category)) < 0) errors.push('category');
-  if (!safeString(draft.target_reader)) errors.push('target reader');
+  if (CATEGORIES.indexOf(category) < 0) errors.push('category');
+  if (!targetReader) errors.push('target reader');
   if (!safeString(draft.outline)) errors.push('outline');
-  if (errors.length) throw new Error('Gemini draft failed validation: ' + errors.join(', ') + '. Topic: ' + topic);
+  if (errors.length) throw new Error('Groq draft failed validation: ' + errors.join(', ') + '. Topic: ' + topic);
+  const now = new Date().toISOString();
   return {
     title,
     slug,
     focus_keyword: keyword,
-    experience_notes: draft.experience_notes,
-    target_reader: safeString(draft.target_reader, 180),
-    language: 'English',
+    experience_notes: [],
+    target_reader: targetReader,
+    language,
     meta_title: safeString(draft.meta_title, 60),
     meta_description: metaDescription,
     excerpt: safeString(draft.excerpt, 200),
-    category: safeString(draft.category, 60),
+    category,
     tags: tags.map(function (tag) { return safeString(tag, 40).toLowerCase(); }).slice(0, 6),
     cover_url: null,
     cover_alt: '',
@@ -167,16 +180,16 @@ function validateDraft(draft, topic, existing) {
       return { title: safeString(link.title, 120), slug: slugify(link.slug) };
     }),
     facts_to_check: facts.map(function (fact) {
-      return { text: safeString(fact, 500), checked: false };
-    }),
+      return { text: factText(fact), checked: false };
+    }).filter(function (fact) { return fact.text; }),
     facts_checked: false,
     hide_from_google: false,
     status: 'draft',
     scheduled_at: null,
     is_published: false,
     author_name: 'Manpreet Sirohi',
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    created_at: now,
+    updated_at: now
   };
 }
 
@@ -211,91 +224,153 @@ async function loadExisting() {
   };
 }
 
-async function callGemini(apiKey, prompt, maxOutputTokens) {
-  const response = await fetch(GEMINI_URL + '?key=' + encodeURIComponent(apiKey), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+async function loadSettings() {
+  const rows = await supabaseRequest('blog_agent_settings?select=*&id=eq.true&limit=1');
+  const row = rows[0] || {};
+  return {
+    auto_mode: row.auto_mode === true,
+    topics: Array.isArray(row.topics) && row.topics.length ? row.topics : DEFAULT_SETTINGS.topics,
+    target_reader: safeString(row.target_reader) || DEFAULT_SETTINGS.target_reader,
+    language: safeString(row.language) || DEFAULT_SETTINGS.language,
+    category: safeString(row.category) || DEFAULT_SETTINGS.category,
+    auto_publish: row.auto_publish === true,
+    last_run_at: row.last_run_at || null,
+    last_run_status: row.last_run_status || '',
+    last_run_message: row.last_run_message || ''
+  };
+}
+
+async function saveRunStatus(status, message) {
+  const now = new Date().toISOString();
+  await supabaseRequest('blog_agent_settings?id=eq.true', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
     body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.25,
-        maxOutputTokens: maxOutputTokens || 32768,
-        responseMimeType: 'application/json'
-      }
+      last_run_at: now,
+      last_run_status: status,
+      last_run_message: safeString(message, 1000),
+      updated_at: now
+    })
+  });
+}
+
+async function callGroq(prompt, maxTokens) {
+  const response = await fetch(GROQ_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + env('GROQ_API_KEY'),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: env('GROQ_MODEL'),
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a careful blog editor. Return valid JSON only. Never invent personal experiences, statistics, dates, prices, quotes or unsupported facts.'
+        },
+        { role: 'user', content: prompt }
+      ],
+      temperature: 0.25,
+      max_tokens: maxTokens || 16000,
+      response_format: { type: 'json_object' }
     })
   });
   if (!response.ok) {
     const body = await response.text();
-    throw new Error('Gemini request failed (' + response.status + '): ' + body.slice(0, 500));
+    throw new Error('Groq request failed (' + response.status + '): ' + body.slice(0, 500));
   }
   const result = await response.json();
-  const text = result.candidates && result.candidates[0] && result.candidates[0].content &&
-    result.candidates[0].content.parts && result.candidates[0].content.parts[0] &&
-    result.candidates[0].content.parts[0].text;
-  if (!text) throw new Error('Gemini returned no text.');
+  const text = result.choices && result.choices[0] && result.choices[0].message &&
+    result.choices[0].message.content;
+  if (!text) throw new Error('Groq returned no text.');
   return parseJson(text);
 }
 
-function pickTopic(existing) {
-  const available = TOPICS.filter(function (topic) {
-    return !existing.keywords.has(topic);
+function pickTopic(existing, topics) {
+  const configured = (topics || []).map(function (topic) { return safeString(topic); }).filter(Boolean);
+  const available = configured.filter(function (topic) {
+    return !existing.keywords.has(topic.toLowerCase());
   });
   if (!available.length) throw new Error('All configured blog topics already have a focus keyword.');
   const seed = Date.now() + Math.floor(Math.random() * 100000);
   return available[seed % available.length];
 }
 
-async function generateDraft(topic, existing, experienceNotes) {
-  const apiKey = env('GEMINI_API_KEY');
+async function generateDraft(topic, existing, settings) {
   const published = Array.from(existing.publishedSlugs);
   const prompt =
-    'Create one original, useful blog draft for Manpreet Sirohi. ' +
-    'Topic: "' + topic + '". Language: English. ' +
-    'Use only these true experience notes: ' + JSON.stringify(experienceNotes) + '. ' +
-    'Never invent facts, numbers, studies, quotes, prices, dates or experiences. ' +
-    'Use Indian units where relevant. No clickbait or false promises. ' +
+    'Create one original, useful blog post for Manpreet Sirohi. ' +
+    'Topic: "' + topic + '". Language: "' + settings.language + '". ' +
+    'Target reader: "' + settings.target_reader + '". Category: "' + settings.category + '". ' +
+    'Do not invent personal experiences, statistics, dates, prices, quotes or unsupported facts. ' +
+    'Use general advice only and put every factual claim or number in facts_to_check. ' +
     'Return valid JSON only, no Markdown fences. ' +
-    'Required keys: title (40-65 chars), title_options (3), focus_keyword (2-5 words), slug (3-6 lowercase hyphenated words), ' +
+    'Required keys: title (40-65 chars), focus_keyword (2-5 words), slug (3-6 lowercase hyphenated words), ' +
     'meta_title (<=60 chars, keyword near start, " | Manpreet Sirohi"), meta_description (140-160 chars, keyword once), ' +
-    'excerpt (<=200 chars), category, tags (3-6 lowercase), target_reader, outline (5-8 H2 headings), ' +
+    'excerpt (<=200 chars), tags (3-6 lowercase), outline (5-8 H2 headings), ' +
     'content (at least 900 words and no more than 1500 words, Markdown with ## H2 and ### H3 only; no H1), ' +
     'faqs (3-5 objects with question and answer), internal_links (only exact slugs from this list: ' +
-    JSON.stringify(published) + '), facts_to_check (every factual claim/number, at least 1), ' +
-    'experience_notes (copy the supplied notes exactly). ' +
+    JSON.stringify(published) + '), facts_to_check (every factual claim/number, at least 1). ' +
     'The focus keyword must be in title, slug, first 2-3 lines, one H2 and meta_description. ' +
-    'Use the experience notes in at least two places in the article.';
+    'Never add a fake personal experience or claim that Manpreet performed a project, study or result.';
   let lastError;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
-    let draft;
     try {
-      draft = await callGemini(apiKey, prompt, 32768);
-      draft.experience_notes = experienceNotes;
+      const draft = await callGroq(prompt, 16000);
       draft.slug = uniqueSlug(draft.slug, existing.slugs);
-      return validateDraft(draft, topic, existing);
+      return validateDraft(draft, topic, existing, settings);
     } catch (error) {
       lastError = error;
-      if (/article word count/.test(error.message) && draft && draft.content) {
-        try {
-          const expanded = await callGemini(apiKey,
-            'Expand this existing article to at least 900 words and no more than 1500 words. ' +
-            'Preserve every heading, factual claim, experience note and the focus keyword. ' +
-            'Do not invent facts, numbers, quotes, dates or experiences. Keep Markdown with ## H2/### H3 headings and no H1. ' +
-            'Return valid JSON only with key "content". Existing article: ' + draft.content,
-            32768
-          );
-          draft.content = expanded.content;
-          return validateDraft(draft, topic, existing);
-        } catch (expansionError) {
-          lastError = expansionError;
-        }
-      }
       if (attempt < 3) await new Promise(function (resolve) { setTimeout(resolve, attempt * 2000); });
     }
   }
   throw lastError;
 }
 
-module.exports = async function blogAgent(req, res) {
+async function runAuto(options) {
+  const force = !!(options && options.force);
+  let settings;
+  try {
+    settings = await loadSettings();
+    if (!force && !settings.auto_mode) {
+      return { ok: true, skipped: true, message: 'Auto Mode is off.' };
+    }
+    const existing = await loadExisting();
+    const topic = pickTopic(existing, settings.topics);
+    const draft = await generateDraft(topic, existing, settings);
+    const now = new Date().toISOString();
+    const publish = settings.auto_publish;
+    draft.status = publish ? 'published' : 'draft';
+    draft.is_published = publish;
+    draft.published_at = publish ? now : null;
+    draft.updated_at = now;
+    const inserted = await supabaseRequest('blog_posts?select=id,title,slug,status', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(draft)
+    });
+    const message = publish ? 'Blog post generated and published.' : 'Blog draft generated. Review it before publishing.';
+    await saveRunStatus('success', message);
+    return {
+      ok: true,
+      topic,
+      post: inserted[0] || draft,
+      auto_publish: publish,
+      message
+    };
+  } catch (error) {
+    if (settings) {
+      try {
+        await saveRunStatus('failed', error.message);
+      } catch (statusError) {
+        throw new Error(error.message + ' Last run status could not be saved: ' + statusError.message);
+      }
+    }
+    throw error;
+  }
+}
+
+async function blogAgent(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.statusCode = 405;
     res.setHeader('Allow', 'GET, POST');
@@ -311,34 +386,17 @@ module.exports = async function blogAgent(req, res) {
       res.end(JSON.stringify({ error: 'Unauthorized cron request.' }));
       return;
     }
-    const existing = await loadExisting();
-    const topic = pickTopic(existing);
-    let experienceNotes = DEFAULT_EXPERIENCE;
-    if (process.env.BLOG_AGENT_EXPERIENCE_NOTES) {
-      const custom = JSON.parse(process.env.BLOG_AGENT_EXPERIENCE_NOTES);
-      if (!Array.isArray(custom) || custom.length < 3 || custom.length > 5) {
-        throw new Error('BLOG_AGENT_EXPERIENCE_NOTES must be a JSON array with 3-5 strings.');
-      }
-      experienceNotes = custom.map(function (note) { return String(note).trim(); }).filter(Boolean);
-    }
-    const draft = await generateDraft(topic, existing, experienceNotes);
-    const inserted = await supabaseRequest('blog_posts?select=id,title,slug,status', {
-      method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: JSON.stringify(draft)
-    });
+    const result = await runAuto({ force: false });
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({
-      ok: true,
-      topic,
-      draft: inserted[0] || draft,
-      message: 'Blog draft created. Review it in the admin Blog tab before publishing.'
-    }));
+    res.end(JSON.stringify(result));
   } catch (error) {
     console.error('Auto Blog Agent failed:', error.message);
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ error: error.message }));
   }
-};
+}
+
+module.exports = blogAgent;
+module.exports.runAuto = runAuto;

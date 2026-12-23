@@ -456,6 +456,29 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 
       <!-- BLOG -->
       <section id="tab-blog" hidden>
         <div class="crumb"><h1><span class="home">&#128221;</span> Blog</h1><span class="path">Home &nbsp;·&nbsp; <b>Blog</b></span></div>
+        <div class="card" id="bAutoCard">
+          <div class="c-head"><h2>Automatic Blog Agent</h2><span class="blog-state">Groq · Daily 09:00 IST</span></div>
+          <p class="blog-guide">Daily cron <b>03:30 UTC</b> par chalega. Auto Mode off ho to cron skip karega. Run Now existing admin login se protected hai.</p>
+          <div class="row2">
+            <label class="check-label"><input id="bAutoMode" type="checkbox"> Auto Mode on</label>
+            <label class="check-label"><input id="bAutoPublish" type="checkbox"> Auto-publish generated posts</label>
+          </div>
+          <label>Topic list <small>Har line par ek topic; duplicate focus keyword skip hoga</small><textarea id="bAutoTopics" rows="6" placeholder="digital marketing for beginners"></textarea></label>
+          <label>Target reader <small>Ek specific audience</small><input id="bAutoReader" maxlength="180"></label>
+          <div class="row2">
+            <label>Language<select id="bAutoLanguage"><option>English</option><option>Hindi</option><option>Hinglish</option></select></label>
+            <label>Category<select id="bAutoCategory"><option>Digital Marketing</option><option>Web Development</option><option>AI</option><option>Video Editing</option><option>Content Creation</option><option>Personal Learning</option></select></label>
+          </div>
+          <div class="row2">
+            <label>Last run time<input id="bAutoLastRunAt" readonly></label>
+            <label>Last run status<input id="bAutoLastRunStatus" readonly></label>
+          </div>
+          <label>Last run message<textarea id="bAutoLastRunMessage" rows="2" readonly></textarea></label>
+          <div class="blog-ai-actions">
+            <button class="btn solid" type="button" id="bAutoSave">Save Auto Settings</button>
+            <button class="btn" type="button" id="bAutoRunNow">Run Now</button>
+          </div>
+        </div>
         <div class="card">
           <div class="c-head"><h2 id="bFormTitle">AI Blog Agent</h2><span class="blog-state" id="bReadTime">0 min read</span></div>
           <p class="blog-guide"><b>Safe AI workflow:</b> AI se draft banane ke liye prompt copy karke apne AI chat (jaise Gemini) mein paste karo. Uska JSON response wapas paste karke import karo. AI ka content hamesha Draft rehta hai; publish se pehle facts aur checklist verify karo.</p>
@@ -734,7 +757,7 @@ var messageRefreshTimer=null;
 function showApp(user){
   $('#loginView').hidden=true;$('#appView').hidden=false;$('#who').textContent='Signed in as '+user.email;
   $('#setWho').textContent=user.email||'—';
-  loadDashboard();loadProjects();loadBlogPosts();loadTools();loadMessages();loadContent();
+  loadDashboard();loadProjects();loadBlogPosts();loadBlogAutoSettings();loadTools();loadMessages();loadContent();
   if(messageRefreshTimer)clearInterval(messageRefreshTimer);
   messageRefreshTimer=setInterval(function(){
     if(document.visibilityState==='visible'){loadMessages();loadDashboard()}
@@ -777,7 +800,7 @@ document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
     ['dashboard','projects','blog','tools','content','messages','profile','settings'].forEach(function(n){$('#tab-'+n).hidden=(n!==b.dataset.tab)});
-    if(b.dataset.tab==='blog')loadBlogPosts();
+    if(b.dataset.tab==='blog'){loadBlogPosts();loadBlogAutoSettings()}
     if(b.dataset.tab==='messages'){loadMessages();loadDashboard()}
   });
 });
@@ -946,6 +969,72 @@ function loadBlogPosts(){
   }).catch(function(err){
     var box=$('#bList');box.textContent='';
     box.appendChild(mk('p','empty','Could not load blog posts: '+(err&&err.message||'Please try again.')));
+  });
+}
+function loadBlogAutoSettings(){
+  return sb.from('blog_agent_settings').select('*').eq('id',true).single().then(function(r){
+    if(r.error)throw new Error(r.error.message);
+    var data=r.data||{},topics=Array.isArray(data.topics)?data.topics:[];
+    $('#bAutoMode').checked=!!data.auto_mode;
+    $('#bAutoTopics').value=topics.join('\n');
+    $('#bAutoReader').value=data.target_reader||'';
+    $('#bAutoLanguage').value=data.language||'English';
+    $('#bAutoCategory').value=data.category||'Digital Marketing';
+    $('#bAutoPublish').checked=!!data.auto_publish;
+    $('#bAutoLastRunAt').value=data.last_run_at?new Date(data.last_run_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Never';
+    $('#bAutoLastRunStatus').value=data.last_run_status||'Not run yet';
+    $('#bAutoLastRunMessage').value=data.last_run_message||'';
+  }).catch(function(error){
+    toast('Could not load Auto Mode settings: '+error.message,'err');
+  });
+}
+function saveBlogAutoSettings(){
+  var topics=$('#bAutoTopics').value.split(/\n/).map(function(topic){return topic.trim()}).filter(Boolean);
+  if(!topics.length){toast('At least one topic required.','err');return}
+  if(!$('#bAutoReader').value.trim()){toast('Target reader required.','err');return}
+  $('#bAutoSave').disabled=true;
+  sb.from('blog_agent_settings').update({
+    auto_mode:$('#bAutoMode').checked,
+    topics:topics,
+    target_reader:$('#bAutoReader').value.trim(),
+    language:$('#bAutoLanguage').value,
+    category:$('#bAutoCategory').value,
+    auto_publish:$('#bAutoPublish').checked,
+    updated_at:new Date().toISOString()
+  }).eq('id',true).select().then(function(r){
+    $('#bAutoSave').disabled=false;
+    if(r.error)throw new Error(r.error.message);
+    toast('Auto Mode settings saved.','ok');
+    loadBlogAutoSettings();
+  }).catch(function(error){
+    $('#bAutoSave').disabled=false;
+    toast('Could not save Auto Mode settings: '+error.message,'err');
+  });
+}
+function runBlogAutoNow(){
+  $('#bAutoRunNow').disabled=true;
+  sb.auth.getSession().then(function(r){
+    var session=r.data&&r.data.session;
+    if(!session||!session.access_token)throw new Error('Please log in again.');
+    return fetch('/api/admin/blog-auto',{
+      method:'POST',
+      headers:{
+        Authorization:'Bearer '+session.access_token,
+        'Content-Type':'application/json'
+      }
+    });
+  }).then(function(response){
+    return response.json().then(function(data){
+      if(!response.ok)throw new Error(data.error||'Run Now failed.');
+      return data;
+    });
+  }).then(function(data){
+    $('#bAutoRunNow').disabled=false;
+    toast(data.message||'Auto blog run complete.','ok');
+    loadBlogAutoSettings();loadBlogPosts();
+  }).catch(function(error){
+    $('#bAutoRunNow').disabled=false;
+    toast('Run Now failed: '+error.message,'err');
   });
 }
 function drawBlogFacts(){
@@ -1128,6 +1217,8 @@ function checkBlog(){
 }
 $('#bCancel').addEventListener('click',resetBForm);
 $('#bRefresh').addEventListener('click',loadBlogPosts);
+$('#bAutoSave').addEventListener('click',saveBlogAutoSettings);
+$('#bAutoRunNow').addEventListener('click',runBlogAutoNow);
 $('#bGenerateOutline').addEventListener('click',function(){
   var c=blogContext();if(!c.focus_keyword||c.experience_notes.length<3||c.experience_notes.length>5||!c.target_reader){toast('Focus keyword, 3–5 experience notes aur target reader pehle bharo.','err');return}
   setBlogPrompt(buildBlogPrompt('outline'));
