@@ -1,21 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#07070d"/>
-      <stop offset="1" stop-color="#3a0a12"/>
+      <stop offset="0" stop-color="#08070d"/>
+      <stop offset=".55" stop-color="#29101c"/>
+      <stop offset="1" stop-color="#5f0915"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#c0121b"/>
-      <stop offset="1" stop-color="#ff5c6a"/>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6b78"/>
+      <stop offset="1" stop-color="#be101d"/>
     </linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#000" flood-opacity=".45"/></filter>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect x="80" y="80" width="1040" height="470" rx="28" fill="#fff" opacity=".055" stroke="#fff" stroke-opacity=".14"/>
-  <rect x="80" y="80" width="12" height="470" rx="6" fill="url(#accent)"/>
-  <circle cx="1000" cy="315" r="130" fill="url(#accent)" opacity=".18"/>
-  <path d="M970 255 L1080 315 L970 375 Z" fill="#ff5c6a"/>
-  <text x="140" y="175" fill="#ff5c6a" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="4">YOUTUBE SCRIPTING</text>
-  <text x="140" y="280" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">Turn a Video Idea</text>
-  <text x="140" y="355" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">into a Clear Script</text>
-  <text x="140" y="455" fill="#a9adc4" font-family="Arial, sans-serif" font-size="28">Hook, structure, key points and a focused ending</text>
+  <path d="M0 505C230 390 370 590 620 475s320-36 580-170v325H0Z" fill="#ff4d64" opacity=".07"/>
+  <g opacity=".16" fill="none" stroke="#fff" stroke-width="2">
+    <path d="M70 90h200M70 118h150M70 146h180"/>
+    <path d="M1010 90h120M1010 118h80M1010 146h110"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="700" y="86" width="410" height="454" rx="30" fill="#f9f7fa"/>
+    <rect x="734" y="122" width="342" height="40" rx="20" fill="#ded8e1"/>
+    <circle cx="764" cy="142" r="8" fill="#c0121b"/>
+    <circle cx="790" cy="142" r="8" fill="#ff6b78"/>
+    <circle cx="816" cy="142" r="8" fill="#b7b0bc"/>
+    <rect x="734" y="190" width="342" height="204" rx="24" fill="url(#screen)"/>
+    <path d="M862 259l88 54-88 54Z" fill="#fff"/>
+    <rect x="734" y="424" width="250" height="18" rx="9" fill="#beb6c3"/>
+    <rect x="734" y="460" width="320" height="18" rx="9" fill="#ddd8e1"/>
+    <rect x="734" y="496" width="220" height="18" rx="9" fill="#ddd8e1"/>
+  </g>
+  <g transform="translate(614 151)">
+    <circle r="54" fill="#ff6b78" opacity=".18"/>
+    <path d="M-15-24L30 0-15 24Z" fill="#ff6b78"/>
+  </g>
+  <text x="70" y="126" fill="#ff7d88" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">YOUTUBE SCRIPTING</text>
+  <text x="70" y="220" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">Turn a video idea</text>
+  <text x="70" y="288" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">into a clear</text>
+  <text x="70" y="356" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">story</text>
+  <rect x="70" y="403" width="460" height="4" fill="#ff6b78"/>
+  <text x="70" y="456" fill="#d7ced4" font-family="Arial,sans-serif" font-size="24">Hook • structure • key points • ending</text>
 </svg>

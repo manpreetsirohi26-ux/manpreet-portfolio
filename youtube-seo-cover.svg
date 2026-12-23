@@ -1,21 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#07070d"/>
-      <stop offset="1" stop-color="#4b0911"/>
+      <stop offset="0" stop-color="#08070d"/>
+      <stop offset=".58" stop-color="#32111d"/>
+      <stop offset="1" stop-color="#8c0d1c"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <linearGradient id="pill" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#c0121b"/>
-      <stop offset="1" stop-color="#ff5c6a"/>
+      <stop offset="1" stop-color="#ff6b78"/>
     </linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect x="80" y="80" width="1040" height="470" rx="28" fill="#fff" opacity=".055" stroke="#fff" stroke-opacity=".14"/>
-  <rect x="80" y="80" width="12" height="470" rx="6" fill="url(#accent)"/>
-  <circle cx="1010" cy="315" r="140" fill="none" stroke="#ff5c6a" stroke-width="18" opacity=".22"/>
-  <circle cx="1010" cy="315" r="55" fill="#ff5c6a" opacity=".18"/>
-  <text x="140" y="175" fill="#ff5c6a" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="4">YOUTUBE SEO</text>
-  <text x="140" y="280" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">YouTube SEO Starts</text>
-  <text x="140" y="355" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">Before You Upload</text>
-  <text x="140" y="455" fill="#a9adc4" font-family="Arial, sans-serif" font-size="28">Clear topics, honest titles and useful videos</text>
+  <g opacity=".16" stroke="#fff" fill="none">
+    <path d="M0 130h1200M0 260h1200M0 390h1200M0 520h1200"/>
+    <path d="M160 0v630M330 0v630M500 0v630M670 0v630M840 0v630M1010 0v630"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="720" y="90" width="370" height="448" rx="34" fill="#f8f6f9"/>
+    <rect x="752" y="126" width="306" height="78" rx="24" fill="#e8e3ea"/>
+    <circle cx="802" cy="165" r="18" fill="none" stroke="#c0121b" stroke-width="9"/>
+    <path d="M816 179l20 20" stroke="#c0121b" stroke-width="9" stroke-linecap="round"/>
+    <rect x="752" y="236" width="306" height="158" rx="24" fill="url(#pill)"/>
+    <path d="M864 282l74 43-74 43Z" fill="#fff"/>
+    <rect x="752" y="428" width="210" height="18" rx="9" fill="#bfb7c4"/>
+    <rect x="752" y="463" width="284" height="18" rx="9" fill="#ddd8e1"/>
+    <rect x="752" y="498" width="242" height="18" rx="9" fill="#ddd8e1"/>
+  </g>
+  <g transform="translate(655 175)">
+    <circle r="65" fill="#ff6b78" opacity=".14"/>
+    <circle r="34" fill="none" stroke="#ff6b78" stroke-width="10"/>
+    <path d="M24 24l35 35" stroke="#ff6b78" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <text x="70" y="126" fill="#ff7d88" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">YOUTUBE SEO</text>
+  <text x="70" y="218" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">SEO starts before</text>
+  <text x="70" y="286" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">you upload</text>
+  <rect x="70" y="337" width="486" height="4" fill="#ff6b78"/>
+  <text x="70" y="392" fill="#d7ced4" font-family="Arial,sans-serif" font-size="24">Clear topic • honest title • useful video</text>
+  <g transform="translate(70 445)">
+    <rect width="154" height="54" rx="27" fill="#fff" opacity=".1"/>
+    <text x="77" y="35" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">DISCOVER</text>
+    <rect x="170" width="154" height="54" rx="27" fill="#fff" opacity=".1"/>
+    <text x="247" y="35" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">WATCH</text>
+  </g>
 </svg>

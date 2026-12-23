@@ -1,4 +1,4 @@
--- Run this in Supabase -> SQL Editor to add covers to the two existing blog posts.
+-- Run this in Supabase -> SQL Editor to add covers to the seven blog posts.
 
 update public.blog_posts
 set cover_url = 'https://manpreet-portfolio-six.vercel.app/studymate-ai.jpg',

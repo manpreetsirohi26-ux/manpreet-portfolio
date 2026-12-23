@@ -2,23 +2,40 @@
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#07070d"/>
-      <stop offset="1" stop-color="#32101b"/>
+      <stop offset=".52" stop-color="#281321"/>
+      <stop offset="1" stop-color="#64101d"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#c0121b"/>
-      <stop offset="1" stop-color="#ff5c6a"/>
-    </linearGradient>
+    <radialGradient id="core">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".18" stop-color="#ff9aa3"/>
+      <stop offset=".52" stop-color="#ff4e63"/>
+      <stop offset="1" stop-color="#b20d1c" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <g fill="#ff5c6a" opacity=".14">
-    <circle cx="1060" cy="110" r="145"/>
-    <circle cx="1000" cy="520" r="95"/>
+  <g fill="none" stroke="#ff6b78" opacity=".17">
+    <circle cx="920" cy="320" r="250"/>
+    <circle cx="920" cy="320" r="180"/>
+    <circle cx="920" cy="320" r="105"/>
   </g>
-  <rect x="80" y="80" width="1040" height="470" rx="28" fill="#fff" opacity=".055" stroke="#fff" stroke-opacity=".14"/>
-  <rect x="80" y="80" width="12" height="470" rx="6" fill="url(#accent)"/>
-  <text x="140" y="175" fill="#ff5c6a" font-family="Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="4">AI + HUMAN CREATIVE WORK</text>
-  <text x="140" y="280" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">Use AI as a Creative</text>
-  <text x="140" y="355" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">Assistant, Not a</text>
-  <text x="140" y="430" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="64" font-weight="700">Replacement</text>
-  <text x="140" y="495" fill="#a9adc4" font-family="Arial, sans-serif" font-size="28">Brainstorm faster while keeping human judgment</text>
+  <g opacity=".55" fill="#ff6b78">
+    <circle cx="920" cy="70" r="6"/><circle cx="1080" cy="190" r="9"/>
+    <circle cx="1040" cy="500" r="7"/><circle cx="760" cy="530" r="5"/>
+    <circle cx="730" cy="160" r="4"/><circle cx="1130" cy="360" r="5"/>
+  </g>
+  <circle cx="920" cy="320" r="150" fill="url(#core)" opacity=".28" filter="url(#glow)"/>
+  <g transform="translate(920 320)">
+    <circle r="116" fill="#fff" opacity=".07" stroke="#ff8b96" stroke-width="2"/>
+    <circle r="72" fill="#ff5367" opacity=".15" stroke="#ff8792" stroke-width="3"/>
+    <path d="M-28-39h56M-28-14h56M-28 11h56M-28 36h34" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="43" cy="-42" r="11" fill="#ff7785"/>
+    <circle cx="-45" cy="45" r="8" fill="#ff7785"/>
+  </g>
+  <text x="70" y="126" fill="#ff7d88" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">AI + HUMAN CREATIVITY</text>
+  <text x="70" y="218" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">Use AI as a creative</text>
+  <text x="70" y="286" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">assistant, not a</text>
+  <text x="70" y="354" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">replacement</text>
+  <rect x="70" y="405" width="505" height="4" fill="#ff6b78"/>
+  <text x="70" y="458" fill="#d7ced4" font-family="Arial,sans-serif" font-size="24">Brainstorm faster • keep human judgment</text>
 </svg>
