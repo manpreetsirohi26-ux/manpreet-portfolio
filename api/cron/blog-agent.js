@@ -271,7 +271,7 @@ async function callGroq(prompt, maxTokens) {
         { role: 'user', content: prompt }
       ],
       temperature: 0.25,
-      max_tokens: maxTokens || 16000,
+      max_tokens: maxTokens || 6000,
       response_format: { type: 'json_object' }
     })
   });
@@ -316,7 +316,7 @@ async function generateDraft(topic, existing, settings) {
   let lastError;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const draft = await callGroq(prompt, 16000);
+      const draft = await callGroq(prompt, 6000);
       draft.slug = uniqueSlug(draft.slug, existing.slugs);
       return validateDraft(draft, topic, existing, settings);
     } catch (error) {
