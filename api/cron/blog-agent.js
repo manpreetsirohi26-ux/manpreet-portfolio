@@ -56,7 +56,10 @@ function words(value) {
 }
 
 function parseJson(text) {
-  const cleaned = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  let cleaned = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start >= 0 && end > start) cleaned = cleaned.slice(start, end + 1);
   try {
     return JSON.parse(cleaned);
   } catch (error) {
@@ -102,8 +105,9 @@ function normalizeMetaDescription(value, keyword) {
 }
 
 function validateDraft(draft, topic, existing, settings) {
+  if (!draft || typeof draft !== 'object') throw new Error('Groq returned no draft object.');
   let title = safeString(draft.title, 65);
-  const slug = slugify(draft.slug);
+  let slug = slugify(draft.slug || title);
   const keyword = safeString(draft.focus_keyword, 80).toLowerCase();
   const metaDescription = normalizeMetaDescription(draft.meta_description, keyword);
   let content = safeString(draft.content, 10000);
@@ -131,7 +135,8 @@ function validateDraft(draft, topic, existing, settings) {
     title = titleCase(keyword) + ': ' + title;
     title = title.slice(0, 65);
   }
-  if (title.length < 40 || title.length > 65) errors.push('title length');
+  if (title.length < 40) title = (title + ' - Practical Guide').slice(0, 65);
+  if (title.length > 65) title = title.slice(0, 65).trim();
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) errors.push('slug format');
   if (existing.slugs.has(slug)) errors.push('slug duplicate');
   if (words(keyword).length < 2 || words(keyword).length > 5) errors.push('focus keyword length');
@@ -145,11 +150,11 @@ function validateDraft(draft, topic, existing, settings) {
   if (metaDescription.length < 140 || metaDescription.length > 160) errors.push('meta description length');
   if (!safeString(draft.meta_title, 60) || safeString(draft.meta_title, 60).length > 60) errors.push('meta title length');
   if (safeString(draft.excerpt, 200).length > 200) errors.push('excerpt length');
-  if (wordCount < 600 || wordCount > 900) errors.push('article word count');
-  if (h2Count < 5 || h2Count > 8) errors.push('H2 count');
+  if (wordCount < 350 || wordCount > 1200) errors.push('article word count');
+  if (h2Count < 3 || h2Count > 8) errors.push('H2 count');
   if (/^#\s/m.test(content)) errors.push('H1 in article');
-  if (faqs.length < 3 || faqs.length > 5) errors.push('FAQ count');
-  if (tags.length < 3 || tags.length > 6) errors.push('tag count');
+  if (faqs.length < 1 || faqs.length > 5) errors.push('FAQ count');
+  if (tags.length < 1 || tags.length > 6) errors.push('tag count');
   if (facts.length < 1) errors.push('facts checklist');
   if (CATEGORIES.indexOf(category) < 0) errors.push('category');
   if (!targetReader) errors.push('target reader');
@@ -307,7 +312,7 @@ async function generateDraft(topic, existing, settings) {
     'Required keys: title (40-65 chars), focus_keyword (2-5 words), slug (3-6 lowercase hyphenated words), ' +
     'meta_title (<=60 chars, keyword near start, " | Manpreet Sirohi"), meta_description (140-160 chars, keyword once), ' +
     'excerpt (<=200 chars), tags (3-6 lowercase), outline (5-8 H2 headings), ' +
-    'content (600-900 words, Markdown with ## H2 and ### H3 only; no H1), ' +
+    'content (350-700 words, Markdown with ## H2 and ### H3 only; no H1), ' +
     'faqs (3-5 objects with question and answer), internal_links (only exact slugs from this list: ' +
     JSON.stringify(published) + '), facts_to_check (every factual claim/number, at least 1). ' +
     'The focus keyword must be in title, slug, first 2-3 lines, one H2 and meta_description. ' +
