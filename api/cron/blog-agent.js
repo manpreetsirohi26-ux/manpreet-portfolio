@@ -259,7 +259,7 @@ async function saveRunStatus(status, message) {
   });
 }
 
-async function callGroq(prompt, maxTokens) {
+async function requestGroq(model, prompt, maxTokens, reasoning) {
   const response = await fetch(GROQ_URL, {
     method: 'POST',
     headers: {
@@ -267,7 +267,7 @@ async function callGroq(prompt, maxTokens) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: env('GROQ_MODEL'),
+      model,
       messages: [
         {
           role: 'system',
@@ -277,8 +277,11 @@ async function callGroq(prompt, maxTokens) {
       ],
       temperature: 0.25,
       max_completion_tokens: maxTokens || 1200,
-      reasoning_effort: 'low',
-      reasoning_format: 'hidden'
+      response_format: { type: 'json_object' },
+      ...(reasoning ? {
+        reasoning_effort: 'low',
+        reasoning_format: 'hidden'
+      } : {})
     })
   });
   if (!response.ok) {
@@ -290,6 +293,21 @@ async function callGroq(prompt, maxTokens) {
     result.choices[0].message.content;
   if (!text) throw new Error('Groq returned no text.');
   return parseJson(text);
+}
+
+async function callGroq(prompt, maxTokens) {
+  const primaryModel = env('GROQ_MODEL');
+  try {
+    return await requestGroq(primaryModel, prompt, maxTokens, true);
+  } catch (primaryError) {
+    const fallbackModel = 'llama-3.1-8b-instant';
+    if (primaryModel === fallbackModel) throw primaryError;
+    try {
+      return await requestGroq(fallbackModel, prompt, maxTokens, false);
+    } catch (fallbackError) {
+      throw new Error(primaryError.message + ' Fallback failed: ' + fallbackError.message);
+    }
+  }
 }
 
 function pickTopic(existing, topics) {
