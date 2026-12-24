@@ -276,7 +276,9 @@ async function callGroq(prompt, maxTokens) {
         { role: 'user', content: prompt }
       ],
       temperature: 0.25,
-      max_tokens: maxTokens || 1200
+      max_completion_tokens: maxTokens || 1200,
+      reasoning_effort: 'low',
+      reasoning_format: 'hidden'
     })
   });
   if (!response.ok) {
