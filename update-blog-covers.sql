@@ -34,3 +34,8 @@ update public.blog_posts
 set cover_url = 'https://manpreet-portfolio-six.vercel.app/bca-marketing-cover.svg',
     cover_alt = 'BCA studies and digital marketing balance cover'
 where title = 'Balancing BCA Studies with Digital Marketing';
+
+update public.blog_posts
+set cover_url = 'https://manpreet-portfolio-six.vercel.app/auto-blog-cover.svg',
+    cover_alt = 'Digital marketing insights and guides cover'
+where title = 'Website Analytics for Beginners: A Simple Guide';

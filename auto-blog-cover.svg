@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08070d"/>
+      <stop offset=".55" stop-color="#28111d"/>
+      <stop offset="1" stop-color="#7a0d19"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c0121b"/>
+      <stop offset="1" stop-color="#ff6b78"/>
+    </linearGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".38"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1050" cy="90" r="230" fill="#ff6b78" opacity=".08"/>
+  <circle cx="120" cy="590" r="180" fill="#c0121b" opacity=".13"/>
+  <g opacity=".18" fill="none" stroke="#fff">
+    <path d="M840 82h260M840 112h190M840 142h230"/>
+    <circle cx="1040" cy="460" r="82"/>
+    <circle cx="1040" cy="460" r="42"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="720" y="92" width="350" height="446" rx="38" fill="#f8f6f9"/>
+    <rect x="754" y="128" width="282" height="48" rx="24" fill="#ded8e1"/>
+    <rect x="754" y="206" width="282" height="224" rx="26" fill="#17131d"/>
+    <g stroke="#ff6b78" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M798 360l48-48 44 28 65-91"/>
+      <path d="M930 249h25v25"/>
+    </g>
+    <g fill="#ff6b78">
+      <circle cx="798" cy="360" r="10"/>
+      <circle cx="846" cy="312" r="10"/>
+      <circle cx="890" cy="340" r="10"/>
+      <circle cx="955" cy="249" r="10"/>
+    </g>
+    <rect x="754" y="458" width="112" height="46" rx="23" fill="url(#accent)"/>
+    <rect x="882" y="458" width="154" height="46" rx="23" fill="#e1dce4"/>
+  </g>
+  <text x="70" y="126" fill="#ff7d88" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">MANPREET SIROHI</text>
+  <text x="70" y="220" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">Digital Marketing</text>
+  <text x="70" y="288" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">Insights &amp; Guides</text>
+  <path d="M70 337h470" stroke="#ff6b78" stroke-width="7" stroke-linecap="round"/>
+  <text x="70" y="392" fill="#d7ced4" font-family="Arial,sans-serif" font-size="24">Practical ideas for creators and small businesses</text>
+  <rect x="70" y="442" width="260" height="54" rx="27" fill="#fff" opacity=".1"/>
+  <text x="200" y="477" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">LEARN • APPLY • GROW</text>
+</svg>

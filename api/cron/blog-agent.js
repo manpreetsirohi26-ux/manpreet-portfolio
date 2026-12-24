@@ -1,6 +1,7 @@
 'use strict';
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const AUTO_BLOG_COVER_URL = 'https://manpreet-portfolio-six.vercel.app/auto-blog-cover.svg';
 const DEFAULT_TOPICS = [
   'digital marketing for beginners',
   'social media content planning',
@@ -220,8 +221,8 @@ function validateDraft(draft, topic, existing, settings) {
     excerpt: safeString(draft.excerpt, 200),
     category,
     tags: tags.map(function (tag) { return safeString(tag, 40).toLowerCase(); }).slice(0, 6),
-    cover_url: null,
-    cover_alt: '',
+    cover_url: AUTO_BLOG_COVER_URL,
+    cover_alt: 'Digital marketing insights and guides cover',
     content,
     outline: safeString(draft.outline, 5000),
     outline_approved: false,
