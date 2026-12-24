@@ -31,6 +31,50 @@ const CATEGORIES = [
   'Content Creation',
   'Personal Learning'
 ];
+const BLOG_RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string' },
+    focus_keyword: { type: 'string' },
+    slug: { type: 'string' },
+    meta_title: { type: 'string' },
+    meta_description: { type: 'string' },
+    excerpt: { type: 'string' },
+    tags: { type: 'array', items: { type: 'string' } },
+    outline: { type: 'string' },
+    content: { type: 'string' },
+    faqs: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          question: { type: 'string' },
+          answer: { type: 'string' }
+        },
+        required: ['question', 'answer'],
+        additionalProperties: false
+      }
+    },
+    internal_links: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          slug: { type: 'string' }
+        },
+        required: ['title', 'slug'],
+        additionalProperties: false
+      }
+    },
+    facts_to_check: { type: 'array', items: { type: 'string' } }
+  },
+  required: [
+    'title', 'focus_keyword', 'slug', 'meta_title', 'meta_description', 'excerpt',
+    'tags', 'outline', 'content', 'faqs', 'internal_links', 'facts_to_check'
+  ],
+  additionalProperties: false
+};
 const DEFAULT_SETTINGS = {
   auto_mode: false,
   topics: DEFAULT_TOPICS,
@@ -277,7 +321,14 @@ async function requestGroq(model, prompt, maxTokens, reasoning) {
       ],
       temperature: 0.25,
       max_completion_tokens: maxTokens || 1200,
-      response_format: { type: 'json_object' },
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'blog_post',
+          strict: true,
+          schema: BLOG_RESPONSE_SCHEMA
+        }
+      },
       ...(reasoning ? {
         reasoning_effort: 'low',
         reasoning_format: 'hidden'
@@ -341,7 +392,7 @@ async function generateDraft(topic, existing, settings) {
   let lastError;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const draft = await callGroq(prompt, 1200);
+      const draft = await callGroq(prompt, 4096);
       draft.slug = uniqueSlug(draft.slug, existing.slugs);
       return validateDraft(draft, topic, existing, settings);
     } catch (error) {
