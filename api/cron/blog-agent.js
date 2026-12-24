@@ -296,11 +296,12 @@ async function requestGroq(model, prompt, maxTokens, reasoning) {
 }
 
 async function callGroq(prompt, maxTokens) {
-  const primaryModel = env('GROQ_MODEL');
+  const configuredModel = env('GROQ_MODEL');
+  const fallbackModel = 'llama-3.1-8b-instant';
+  const primaryModel = configuredModel === 'openai/gpt-oss-20b' ? fallbackModel : configuredModel;
   try {
-    return await requestGroq(primaryModel, prompt, maxTokens, true);
+    return await requestGroq(primaryModel, prompt, maxTokens, primaryModel === 'openai/gpt-oss-20b');
   } catch (primaryError) {
-    const fallbackModel = 'llama-3.1-8b-instant';
     if (primaryModel === fallbackModel) throw primaryError;
     try {
       return await requestGroq(fallbackModel, prompt, maxTokens, false);
