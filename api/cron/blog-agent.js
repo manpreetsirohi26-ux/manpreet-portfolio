@@ -194,7 +194,7 @@ function validateDraft(draft, topic, existing, settings) {
   if (metaDescription.length < 140 || metaDescription.length > 160) errors.push('meta description length');
   if (!safeString(draft.meta_title, 60) || safeString(draft.meta_title, 60).length > 60) errors.push('meta title length');
   if (safeString(draft.excerpt, 200).length > 200) errors.push('excerpt length');
-  if (wordCount < 350 || wordCount > 1200) errors.push('article word count');
+  if (wordCount < 180 || wordCount > 1200) errors.push('article word count');
   if (h2Count < 3 || h2Count > 8) errors.push('H2 count');
   if (/^#\s/m.test(content)) errors.push('H1 in article');
   if (faqs.length < 1 || faqs.length > 5) errors.push('FAQ count');
@@ -384,7 +384,7 @@ async function generateDraft(topic, existing, settings) {
     'Required keys: title (40-65 chars), focus_keyword (2-5 words), slug (3-6 lowercase hyphenated words), ' +
     'meta_title (<=60 chars, keyword near start, " | Manpreet Sirohi"), meta_description (140-160 chars, keyword once), ' +
     'excerpt (<=200 chars), tags (3-6 lowercase), outline (5-8 H2 headings), ' +
-    'content (350-700 words, Markdown with ## H2 and ### H3 only; no H1), ' +
+    'content (180-700 words, Markdown with ## H2 and ### H3 only; no H1), ' +
     'faqs (3-5 objects with question and answer), internal_links (only exact slugs from this list: ' +
     JSON.stringify(published) + '), facts_to_check (every factual claim/number, at least 1). ' +
     'The focus keyword must be in title, slug, first 2-3 lines, one H2 and meta_description. ' +
