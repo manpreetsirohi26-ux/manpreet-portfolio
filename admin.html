@@ -463,6 +463,10 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 
             <label class="check-label"><input id="bAutoMode" type="checkbox"> Auto Mode on</label>
             <label class="check-label"><input id="bAutoPublish" type="checkbox"> Auto-publish generated posts</label>
           </div>
+          <div class="row2">
+            <label class="check-label"><input id="bBloggerEnabled" type="checkbox"> Publish to Google Blogger</label>
+            <label>Blogger Blog ID <small>Specific Blogspot blog ka numeric ID</small><input id="bBloggerBlogId" inputmode="numeric" maxlength="30" placeholder="1234567890123456789"></label>
+          </div>
           <label>Topic list <small>Har line par ek topic; duplicate focus keyword skip hoga</small><textarea id="bAutoTopics" rows="6" placeholder="digital marketing for beginners"></textarea></label>
           <label>Target reader <small>Ek specific audience</small><input id="bAutoReader" maxlength="180"></label>
           <div class="row2">
@@ -981,6 +985,8 @@ function loadBlogAutoSettings(){
     $('#bAutoLanguage').value=data.language||'English';
     $('#bAutoCategory').value=data.category||'Digital Marketing';
     $('#bAutoPublish').checked=!!data.auto_publish;
+    $('#bBloggerEnabled').checked=!!data.blogger_enabled;
+    $('#bBloggerBlogId').value=data.blogger_blog_id||'';
     $('#bAutoLastRunAt').value=data.last_run_at?new Date(data.last_run_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Never';
     $('#bAutoLastRunStatus').value=data.last_run_status||'Not run yet';
     $('#bAutoLastRunMessage').value=data.last_run_message||'';
@@ -992,6 +998,8 @@ function saveBlogAutoSettings(){
   var topics=$('#bAutoTopics').value.split(/\n/).map(function(topic){return topic.trim()}).filter(Boolean);
   if(!topics.length){toast('At least one topic required.','err');return}
   if(!$('#bAutoReader').value.trim()){toast('Target reader required.','err');return}
+  var bloggerBlogId=$('#bBloggerBlogId').value.trim();
+  if($('#bBloggerEnabled').checked&&!/^\d+$/.test(bloggerBlogId)){toast('Blogger Blog ID must contain digits only.','err');return}
   $('#bAutoSave').disabled=true;
   sb.from('blog_agent_settings').update({
     auto_mode:$('#bAutoMode').checked,
@@ -1000,6 +1008,8 @@ function saveBlogAutoSettings(){
     language:$('#bAutoLanguage').value,
     category:$('#bAutoCategory').value,
     auto_publish:$('#bAutoPublish').checked,
+    blogger_enabled:$('#bBloggerEnabled').checked,
+    blogger_blog_id:bloggerBlogId,
     updated_at:new Date().toISOString()
   }).eq('id',true).select().then(function(r){
     $('#bAutoSave').disabled=false;

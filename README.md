@@ -79,6 +79,19 @@ Vercel project ke **Settings -> Environment Variables** mein ye server-only vari
 
 `SUPABASE_ANON_KEY` frontend/config.js ke liye required hai. Production, Preview aur Development environments select karke redeploy karo. Cron route `CRON_SECRET` se protected hai; Run Now existing Supabase admin login se protected hai.
 
+### Google Blogger integration (optional)
+
+Admin panel ke **Automatic Blog Agent** card mein **Publish to Google Blogger** on karein aur specific Blogspot blog ka numeric **Blogger Blog ID** daalein. Agent generated post ko Supabase aur selected Blogger blog dono me save karega. `Auto-publish generated posts` on ho to Blogger post live hoga; off ho to Blogger draft banega.
+
+Google Blogger API ke liye Vercel server-only environment variables:
+
+- `GOOGLE_CLIENT_ID`: Google OAuth 2.0 client ID.
+- `GOOGLE_CLIENT_SECRET`: Google OAuth 2.0 client secret.
+- `GOOGLE_REFRESH_TOKEN`: Blogger API scope ke saath generated refresh token.
+- `BLOGGER_ACCESS_TOKEN`: optional short-lived access token; refresh-token setup recommended hai.
+
+OAuth client ko Google Cloud Console mein Blogger API enable karke OAuth 2.0 Desktop/Web client banayein. Refresh token ko `https://www.googleapis.com/auth/blogger` scope ke saath generate karein. Blog ID Blogger API/Blogspot blog settings se numeric value ke roop mein lena hai. In values ko frontend ya GitHub me kabhi nahi daalna.
+
 ### Contact form 401/RLS error aa raha hai?
 
 Supabase project me [`fix-contact-form.sql`](fix-contact-form.sql) ka poora content **SQL Editor -> New query** me paste karke **Run** karo. Isse:

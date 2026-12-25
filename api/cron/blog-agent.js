@@ -1,5 +1,7 @@
 'use strict';
 
+const bloggerApi = require('../../lib/blogger-api');
+
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const AUTO_BLOG_COVER_URL = 'https://manpreet-portfolio-six.vercel.app/auto-blog-cover.svg';
 const DEFAULT_TOPICS = [
@@ -14,6 +16,7 @@ const DEFAULT_TOPICS = [
   'Instagram content strategy',
   'content calendar for small businesses',
   'personal branding for freelancers',
+  'AI workflow for freelancers',
   'email marketing for beginners',
   'website analytics for beginners',
   'local SEO for small businesses',
@@ -82,7 +85,9 @@ const DEFAULT_SETTINGS = {
   target_reader: 'Small business owners, creators and beginners who want practical digital marketing guidance.',
   language: 'English',
   category: 'Digital Marketing',
-  auto_publish: false
+  auto_publish: false,
+  blogger_enabled: false,
+  blogger_blog_id: ''
 };
 
 function env(name) {
@@ -287,6 +292,8 @@ async function loadSettings() {
     language: safeString(row.language) || DEFAULT_SETTINGS.language,
     category: safeString(row.category) || DEFAULT_SETTINGS.category,
     auto_publish: row.auto_publish === true,
+    blogger_enabled: row.blogger_enabled === true,
+    blogger_blog_id: safeString(row.blogger_blog_id) || '',
     last_run_at: row.last_run_at || null,
     last_run_status: row.last_run_status || '',
     last_run_message: row.last_run_message || ''
@@ -429,13 +436,25 @@ async function runAuto(options) {
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify(draft)
     });
-    const message = publish ? 'Blog post generated and published.' : 'Blog draft generated. Review it before publishing.';
+    let bloggerResult = null;
+    if (settings.blogger_enabled) {
+      if (!settings.blogger_blog_id) throw new Error('Blogger Blog ID is required when Blogger publishing is enabled.');
+      bloggerResult = await bloggerApi.publishPost(draft, {
+        blogId: settings.blogger_blog_id,
+        publish
+      });
+    }
+    const message = settings.blogger_enabled
+      ? (publish ? 'Blog post generated and published to Supabase and Blogger.' :
+        'Blog draft generated in Supabase and Blogger. Review both before publishing.')
+      : (publish ? 'Blog post generated and published.' : 'Blog draft generated. Review it before publishing.');
     await saveRunStatus('success', message);
     return {
       ok: true,
       topic,
       post: inserted[0] || draft,
       auto_publish: publish,
+      blogger: bloggerResult,
       message
     };
   } catch (error) {
